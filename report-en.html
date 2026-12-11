@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="This study analyzes a charged particle (a free electron, monovalent cation Na⁺, or monovalent anion Cl⁻) moving normal to an electrode–electrolyte interface under a uniform 1 T magnetic field of tunable orientation (normal, tangential, or oblique to the surface), cross-checked independently across MATLAB R2021b, Wolfram 15.0, and Python. Three quantitative conclusions emerge: (1) The initial magnetic Lorentz force has magnitude |F_B| = e v B sin α = 1.602 × 10⁻¹⁹ v sin α N, lies strictly within the electrode plane perpendicular to the tangential component of B, vanishes for a normal field, peaks for a tangential field, and acts in opposite directions for cations versus electrons/anions. (2) Because F_B does no work, it alters only the velocity direction—yielding a straight line, helix, or micron-scale cyclotron circle in the collisionless limit (gyroradii of 3.37, 78.2, and 97.2 μm for a 1 eV electron, Na⁺, and Cl⁻ at tangential 1 T)—while dense solvent collisions in 25 °C water suppress single-ion deflection to a Hall drift tilt of order 10⁻⁸ rad (2.97 × 10⁻⁶ ° for Na⁺ and 4.53 × 10⁻⁶ ° for Cl⁻). (3) At the benchmark diffuse-layer position z = r = λ_D ≈ 0.961 nm in 0.10 mol/L NaCl, the mean electric double-layer force (3.07 × 10⁻¹³ N, normal) and screened Coulomb force from one neighboring ion (2.35 × 10⁻¹² N, along the pair axis) exceed the maximum 1 T magnetic force on thermally moving ions (4.24–5.26 × 10⁻¹⁷ N) by 4–5 orders of magnitude; only for a fast 1 eV free electron (9.50 × 10⁻¹⁴ N) does the magnetic force become comparable to the mean diffuse-layer electric force (~31%).">
+<title>Lorentz vs. Electrostatic Forces on Charged Particles Near an Electrode–Electrolyte Interface in a 1 T Tunable Magnetic Field — Electrode Lorentz</title>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Playfair+Display:ital,wght@0,600..700;1,600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&amp;family=Noto+Serif+SC:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="pages.css">
+<script>try { document.documentElement.classList.toggle("dark", localStorage.getItem("electrode-theme") === "dark"); } catch {}</script>
+<script defer src="pages.js"></script>
+</head>
+<body>
+<header class="masthead ink-container">
+  <div class="masthead-row">
+    <a class="masthead-brand" href="index.html?lang=en">
+      <strong>Electrode Lorentz</strong>
+      <span class="masthead-subtitle">Magnetic &amp; Electric Forces at 1 T</span>
+    </a>
+    <div class="masthead-tools">
+      <a class="control" href="report-zh-en.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+      <a class="control" href="report-en.html" lang="en" hreflang="en" aria-current="page">English</a>
+      <button class="control theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark mode"><span id="theme-toggle-label">LIGHT</span></button>
+    </div>
+  </div>
+  <nav class="site-nav" aria-label="Main navigation">
+    <div class="nav-links">
+      <a href="index.html?lang=en">Study</a>
+      <a href="index.html?lang=en#calculator">Calculator</a>
+      <a href="#01-directions">Figures</a>
+      <a href="report-en.html" aria-current="page">Print Edition</a>
+    </div>
+    <div class="nav-tools">
+      <a href="https://github.com/yuxuan6426/electrode-lorentz-1t">GITHUB</a>
+      <a href="index.html?lang=en#downloads">DATA</a>
+    </div>
+  </nav>
+</header>
+<main class="site-main ink-container post-shell">
+  <aside class="post-meta-rail" aria-label="Report details">
+    <p class="rail-title section-label">Independent Study · Research Report</p>
+    <dl class="meta-list">
+      <div><dt class="meta-label">Magnetic field</dt><dd class="mono">B = 1 T (α ∈ 0–180°)</dd></div>
+      <div><dt class="meta-label">Electrolyte model</dt><dd>0.10 mol/L NaCl · 25 °C</dd></div>
+      <div><dt class="meta-label">Cross-check</dt><dd>MATLAB · Wolfram · Python</dd></div>
+      <div><dt class="meta-label">Contents</dt><dd>5 sections · 8 figs · 5 tables</dd></div>
+    </dl>
+    <div class="mono resource-links"><a href="report-en.pdf">English PDF</a> <a href="index.html?lang=en#calculator">Calculator</a> <a href="index.html?lang=en#downloads">Data CSVs</a></div>
+  </aside>
+  <article class="post-main">
+    <p class="section-label">Independent Study · Research Report</p>
+    <h1 class="report-title">Lorentz vs. Electrostatic Forces on Charged Particles Near an Electrode–Electrolyte Interface in a 1 T Tunable Magnetic Field</h1>
+    <p class="report-subtitle">Directional laws, trajectory deflection mechanisms, and quantitative comparison with electrode-induced and neighboring-ion electrostatic forces</p>
+    <div class="question-box">
+      <div class="section-label">Research Question</div>
+      <p>Near an electrode–solution interface under a 1 T magnetic field of adjustable orientation (perpendicular, parallel, or at an arbitrary angle to the electrode surface), how large is the Lorentz force on a normally moving charged particle (an electron, monovalent cation, or monovalent anion)? How does it alter the particle&#x27;s direction of motion? And how do its direction and magnitude compare with the electrostatic forces arising from the charged electrode and surrounding ions?</p>
+    </div>
+    <div class="abstract">
+      <div class="section-label">Abstract</div>
+      <p>This study analyzes a charged particle (a free electron, monovalent cation Na⁺, or monovalent anion Cl⁻) moving normal to an electrode–electrolyte interface under a uniform 1 T magnetic field of tunable orientation (normal, tangential, or oblique to the surface), cross-checked independently across MATLAB R2021b, Wolfram 15.0, and Python. Three quantitative conclusions emerge: (1) The initial magnetic Lorentz force has magnitude |<i>F</i><sub>B</sub>| = e v B sin α = 1.602 × 10⁻¹⁹ v sin α N, lies strictly within the electrode plane perpendicular to the tangential component of B, vanishes for a normal field, peaks for a tangential field, and acts in opposite directions for cations versus electrons/anions. (2) Because <i>F</i><sub>B</sub> does no work, it alters only the velocity direction—yielding a straight line, helix, or micron-scale cyclotron circle in the collisionless limit (gyroradii of 3.37, 78.2, and 97.2 μm for a 1 eV electron, Na⁺, and Cl⁻ at tangential 1 T)—while dense solvent collisions in 25 °C water suppress single-ion deflection to a Hall drift tilt of order 10⁻⁸ rad (2.97 × 10⁻⁶ ° for Na⁺ and 4.53 × 10⁻⁶ ° for Cl⁻). (3) At the benchmark diffuse-layer position z = r = <i>λ</i><sub>D</sub> ≈ 0.961 nm in 0.10 mol/L NaCl, the mean electric double-layer force (3.07 × 10⁻¹³ N, normal) and screened Coulomb force from one neighboring ion (2.35 × 10⁻¹² N, along the pair axis) exceed the maximum 1 T magnetic force on thermally moving ions (4.24–5.26 × 10⁻¹⁷ N) by 4–5 orders of magnitude; only for a fast 1 eV free electron (9.50 × 10⁻¹⁴ N) does the magnetic force become comparable to the mean diffuse-layer electric force (~31%).</p>
+    </div>
+    <hr class="report-rule">
+    <div class="report-links mono resource-links"><a href="report-en.pdf">English PDF</a> <a href="index.html?lang=en#calculator">Calculator</a> <a href="index.html?lang=en#downloads">Data CSVs</a></div>
+    <details class="toc-mobile" open>
+      <summary class="section-label">Sections</summary>
+      <nav aria-label="Sections"><ol class="toc-list">
+  <li><a href="#sec-1-model">1. Research Problem, Physical Model, and Key Findings</a></li>
+  <li><a href="#sec-2-lorentz">2. Lorentz Force in a 1 T Tunable Field: Direction and Magnitude</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-1">2.1 Three-Dimensional Force Geometry and Orientation Anisotropy</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-2">2.2 Quantitative Scaling with Field Angle and Particle Speed</a></li>
+  <li><a href="#sec-3-motion">3. How the Lorentz Force Alters Electron and Ion Trajectories</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-1">3.1 Collisionless Limit: Straight Line, Helix, and Cyclotron Circle</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-2">3.2 Dense Solvent Collisions in Water: Tiny Transverse Hall Drift</a></li>
+  <li><a href="#sec-4-comparison">4. Comparison with Interfacial Electrostatic Forces (Electrode and Surrounding Ions)</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-1">4.1 Competition Regime Map and Force-Equality Criterion</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-2">4.2 Representative Force Magnitudes Across 14 Orders of Magnitude</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-3">4.3 Mean Double-Layer Field vs. Screened Neighboring-Ion Force</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-4">4.4 Same-Point Comparison of All Three Forces at z = r = <i>λ</i><sub>D</sub></a></li>
+  <li><a href="#sec-5-conclusions">5. Conclusions, Model Boundaries, and Numerical Verification</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-1">5.1 Principal Conclusions</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-2">5.2 Physical Boundaries and Experimental Implications</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-3">5.3 Cross-Engine Numerical Verification</a></li>
+  <li><a href="#references">References</a></li>
+</ol></nav>
+    </details>
+    <div class="report-content">
+<section aria-labelledby="sec-1-model">
+  <h2 id="sec-1-model">1. Research Problem, Physical Model, and Key Findings</h2>
+  <p>Understanding whether a 1 T steady magnetic field directly deflects individual electrons or ions near an electrode–solution interface—and how that force compares with intrinsic interfacial electrostatics—is foundational to separating single-particle dynamics from macroscopic magnetohydrodynamic effects. We define a right-handed frame with the electrode surface in the xy plane and +z pointing into the electrolyte. A monovalent particle (q = ±e, e = 1.602176634 × 10⁻¹⁹ C) moves normal to the surface with initial velocity v₀ = ±v ẑ, while the uniform magnetic field B = 1 T has polar angle α ∈ [0°, 180°] from +z and in-plane azimuth φ ∈ [0°, 360°) from +x: B = B (sin α cos φ, sin α sin φ, cos α).</p>
+  <div class="eq-block"><b><i>F</i></b><sub>B</sub> = <i>q</i> (<b><i>v</i></b><sub>0</sub> × <b><i>B</i></b>) = <i>q</i> (±<i>v</i>) <i>B</i> sin <i>α</i> (−sin <i>φ</i>, cos <i>φ</i>, 0), &nbsp;&nbsp;&nbsp; <b><i>F</i></b><sub>E</sub> = <i>q</i> <b><i>E</i></b><sub>total</sub></div>
+  <p>Interfacial electrostatics are explicitly separated into two physical contributions: (i) the macroscopic normal mean field <i>E</i><sub>z</sub>(z) sustained by the electrode&#x27;s effective diffuse-plane charge and counter-ion cloud—modeled in 25 °C, 0.10 mol/L aqueous NaCl (<i>ε</i><sub>r</sub> = 78.3, <i>ψ</i><sub>d</sub> = +5 mV) with Debye length <i>λ</i><sub>D</sub> = √(ε <i>k</i><sub>B</sub> T / (2 e² n₀)) ≈ 0.961 nm and potential ψ(z) = <i>ψ</i><sub>d</sub> exp(−z/<i>λ</i><sub>D</sub>)—and (ii) the local screened Coulomb force <i>F</i><sub>pair</sub>(r) from a specified neighboring ion acting along the inter-ion axis. Table 1 summarizes the direct answers to all three questions before detailed derivations and figures follow.</p>
+  <div class="table-block" id="table-1">
+    <p class="table-caption">Table 1. Summary of Quantitative Findings (B = 1 T, Normally Incident Monovalent Particles)</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Core Research Question</th><th scope="col">Quantitative Answer &amp; Mechanism</th><th scope="col">Figures</th></tr></thead><tbody><tr><td>1. Magnitude &amp; direction of the 1 T Lorentz force</td><td>|<i>F</i><sub>B</sub>| = e v B sin α = 1.602 × 10⁻¹⁹ v sin α N, strictly in the electrode xy plane perpendicular to <i>B</i><sub>∥</sub>. Zero at α = 0°/180° (normal B), peak at α = 90° (tangential B); opposite sign for +e vs. −e.</td><td>Figs. 1–2</td></tr><tr><td>2. How particle direction of motion changes</td><td>Collisionless limit yields a line (0°), helix (45°), or circle (90°) with <i>r</i><sub>c</sub> = 3.37–97.2 μm and opposite chirality by charge sign. In 25 °C water, rapid collisions suppress single-ion drift deflection to tan δ = μ B ~ 10⁻⁸ (10⁻⁶ deg), deflecting both Na⁺ and Cl⁻ toward +y despite opposite normal drift.</td><td>Figs. 3–4</td></tr><tr><td>3. Comparison with electrode &amp; ionic electrostatic forces</td><td>Typical double-layer (10⁵–10⁸ V/m) and neighbor-ion forces span 10⁻¹⁴–10⁻¹¹ N. At z = r = <i>λ</i><sub>D</sub> ≈ 0.961 nm, thermal-ion magnetic forces (~10⁻¹⁷ N) are 4–5 decades smaller than mean EDL (3.07 × 10⁻¹³ N) and pair forces (2.35 × 10⁻¹² N); only a 1 eV free electron (9.50 × 10⁻¹⁴ N) reaches ~31% of the mean EDL force.</td><td>Figs. 5–8</td></tr></tbody></table></div>
+  </div>
+</section>
+<section class="page-start" aria-labelledby="sec-2-lorentz">
+  <h2 id="sec-2-lorentz">2. Lorentz Force in a 1 T Tunable Field: Direction and Magnitude</h2>
+  <h3 id="sec-2-lorentz-sub-1">2.1 Three-Dimensional Force Geometry and Orientation Anisotropy</h3>
+  <p>Because the initial velocity is strictly normal to the electrode (±z), the cross product v₀ × B eliminates the normal field component <i>B</i><sub>z</sub> = B cos α and depends solely on the tangential component <i>B</i><sub>∥</sub> = B sin α. Consequently, for any polar tilt α, the initial Lorentz force lies purely within the electrode plane (<i>F</i><sub>B,z</sub> ≡ 0) perpendicular to <i>B</i><sub>∥</sub> (Fig. 1). For +z motion and φ = 0°, a monovalent cation (+e) experiences an initial force along +y, whereas an electron or monovalent anion (−e) experiences an equal and opposite force along −y. Reversing either the incidence direction (−z) or B flips every magnetic-force arrow by 180°, while a purely normal mean electric force always acts along ±z—orthogonal to <i>F</i><sub>B</sub>.</p>
+  <figure class="study-figure" id="01-directions">
+    <img src="figures/en/01-directions.svg" width="3375" height="1750" alt="Fig. 1. 3D force geometry at the electrode–solution interface, top-down xy-plane orthogonality, and normal z-components for +z incidence at B = 1 T (static snapshot at α = 45°, φ = 0°; animated full sweep in web edition).">
+    <figcaption><span class="figure-caption-text">Fig. 1. 3D force geometry at the electrode–solution interface, top-down xy-plane orthogonality, and normal z-components for +z incidence at B = 1 T (static snapshot at α = 45°, φ = 0°; animated full sweep in web edition).</span><span class="figure-links"><a href="figures/en/01-directions.svg">SVG</a><a href="figures/en/01-directions.png">PNG</a><a href="figures/en/01-directions.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-2">
+    <p class="table-caption">Table 2. Effect of Field Orientation (Normal, Oblique, Tangential) on Initial Lorentz Force and Ideal Motion</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Field Orientation</th><th scope="col">Polar Angle α</th><th scope="col">Initial |<i>F</i><sub>B</sub>|</th><th scope="col">Direction (v along +z, φ = 0°)</th><th scope="col">Collisionless Trajectory</th></tr></thead><tbody><tr><td>Normal to electrode</td><td>0° or 180°</td><td>0</td><td>Zero magnetic force</td><td>Straight line along z</td></tr><tr><td>Oblique angle</td><td>0° &lt; α &lt; 180°</td><td>e v B sin α (0.707 e v B at 45°)</td><td>+e toward +y; −e (electron/anion) toward −y</td><td>Helix winding around B</td></tr><tr><td>Tangential to electrode</td><td>90°</td><td>e v B (maximum)</td><td>+e toward +y; −e toward −y (in xy plane, ⊥ B)</td><td>Cyclotron circle in plane ⊥ B</td></tr></tbody></table></div>
+  </div>
+  <h3 id="sec-2-lorentz-sub-2">2.2 Quantitative Scaling with Field Angle and Particle Speed</h3>
+  <p>For an electron or any monovalent ion, |q| = e = 1.602176634 × 10⁻¹⁹ C. At B = 1 T, the Lorentz force magnitude obeys a pure sine dependence on the angle θ between v and B:</p>
+  <div class="eq-block">|<i>F</i><sub>B</sub>| = <i>e v B</i> sin <i>θ</i> = (1.602176634 × 10<sup>−19</sup>) · <i>v</i> · sin <i>θ</i> &nbsp;[N] &nbsp;&nbsp;(<i>v</i> in m/s)</div>
+  <p>As shown in Fig. 2(a), the force vanishes for a normal field (θ = 0° or 180°), equals √2/2 ≈ 0.707 of its peak at 45°, and reaches its maximum e v B for a tangential field (θ = 90°). Fig. 2(b) plots the absolute magnitude across nine decades of speed (10⁻³ to 10⁶ m/s): at v = 100 m/s, the peak force is 1.602 × 10⁻¹⁷ N. Notably, electrons, Na⁺, and Cl⁻ share the exact same force magnitude at equal speed and angle, yet their ~10⁴–10⁵ mass ratio creates drastically different accelerations and trajectory curvatures.</p>
+  <figure class="study-figure" id="02-angle">
+    <img src="figures/en/02-angle.svg" width="3375" height="1750" alt="Fig. 2. Angular dependence of the 1 T Lorentz force: (a) normalized factor sin θ; (b) absolute force |F_B| on a log scale across four speeds from 10⁻³ to 10⁶ m/s.">
+    <figcaption><span class="figure-caption-text">Fig. 2. Angular dependence of the 1 T Lorentz force: (a) normalized factor sin θ; (b) absolute force |<i>F</i><sub>B</sub>| on a log scale across four speeds from 10⁻³ to 10⁶ m/s.</span><span class="figure-links"><a href="figures/en/02-angle.svg">SVG</a><a href="figures/en/02-angle.png">PNG</a><a href="figures/en/02-angle.webp">WebP</a></span></figcaption>
+  </figure>
+</section>
+<section class="page-start" aria-labelledby="sec-3-motion">
+  <h2 id="sec-3-motion">3. How the Lorentz Force Alters Electron and Ion Trajectories</h2>
+  <h3 id="sec-3-motion-sub-1">3.1 Collisionless Limit: Straight Line, Helix, and Cyclotron Circle</h3>
+  <p>Because <i>F</i><sub>B</sub> is always perpendicular to the instantaneous velocity v, a static magnetic field performs zero work: particle speed |v| is conserved while the perpendicular velocity component <i>v</i><sub>⊥</sub> = v₀ sin α rotates around B at the cyclotron frequency <i>ω</i><sub>c</sub> = e B / m, and the parallel component <i>v</i><sub>∥</sub> = v₀ cos α remains constant. In a uniform, collisionless, field-free (E = 0) 1 T region, three trajectory families emerge (Fig. 3): a straight line at α = 0°, a helix winding along B at α = 45°, and a closed cyclotron circle of radius <i>r</i><sub>c</sub> = m v₀ / (e B) at α = 90°, with opposite rotation sense for +e and −e.</p>
+  <figure class="study-figure" id="06-free-trajectories">
+    <img src="figures/en/06-free-trajectories.svg" width="3375" height="1750" alt="Fig. 3. Ideal collisionless 3D trajectories over one cyclotron period (0–2π, units of v₀/ω_c) in a uniform 1 T field: (a) normal line; (b) 45° helix; (c) 90° cyclotron circle.">
+    <figcaption><span class="figure-caption-text">Fig. 3. Ideal collisionless 3D trajectories over one cyclotron period (0–2π, units of v₀/<i>ω</i><sub>c</sub>) in a uniform 1 T field: (a) normal line; (b) 45° helix; (c) 90° cyclotron circle.</span><span class="figure-links"><a href="figures/en/06-free-trajectories.svg">SVG</a><a href="figures/en/06-free-trajectories.png">PNG</a><a href="figures/en/06-free-trajectories.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-3">
+    <p class="table-caption">Table 3. Instantaneous Force, Collisionless Gyration Scales, and Aqueous Drift Tilt at Tangential 1 T</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Species</th><th scope="col">Speed v (m/s)</th><th scope="col">Tangential 1 T |<i>F</i><sub>B</sub>| (N)</th><th scope="col">Accel. <i>a</i><sub>B</sub> (m/s²)</th><th scope="col">Gyroradius <i>r</i><sub>c</sub> (μm)</th><th scope="col">Gyroperiod <i>T</i><sub>c</sub></th><th scope="col">Aqueous Drift Tilt δ</th></tr></thead><tbody><tr><td>Free electron (1 eV)</td><td>5.93 × 10⁵</td><td>9.50 × 10⁻¹⁴</td><td>1.04 × 10¹⁷</td><td>3.37</td><td>35.7 ps</td><td>— (free-particle idealization)</td></tr><tr><td>Na⁺ (25 °C thermal)</td><td>328</td><td>5.26 × 10⁻¹⁷</td><td>1.38 × 10⁹</td><td>78.2</td><td>1.50 μs</td><td>2.97 × 10⁻⁶ ° (tan δ = 5.18 × 10⁻⁸)</td></tr><tr><td>Cl⁻ (25 °C thermal)</td><td>264</td><td>4.24 × 10⁻¹⁷</td><td>7.20 × 10⁸</td><td>97.2</td><td>2.31 μs</td><td>4.53 × 10⁻⁶ ° (tan δ = 7.90 × 10⁻⁸)</td></tr></tbody></table></div>
+  </div>
+  <h3 id="sec-3-motion-sub-2">3.2 Dense Solvent Collisions in Water: Tiny Transverse Hall Drift</h3>
+  <p>In liquid water, ion–solvent momentum relaxation occurs on a ~10⁻¹³ s timescale—seven orders of magnitude shorter than the 1 T ionic gyroperiod (1.50–2.31 μs)—while the free gyroradius (78–97 μm) vastly exceeds both the ~1 nm double layer and the molecular mean free path. Consequently, aqueous ions never complete free cyclotron orbits; instead, their ensemble-averaged drift follows a linear low-field drag model with mobility μ = e D / (<i>k</i><sub>B</sub> T) and charge sign s = q/e. Using limiting aqueous diffusivities D(Na⁺) = 1.33 × 10⁻⁹ m²/s and D(Cl⁻) = 2.03 × 10⁻⁹ m²/s with E along +z and B = 1 T along +x, the steady drift components are:</p>
+  <div class="eq-block"><i>v</i><sub>z</sub> = <i>s μ E</i><sub>z</sub> / [1 + (<i>μB</i>)<sup>2</sup>], &nbsp;&nbsp; <i>v</i><sub>y</sub> = <i>μ</i><sup>2</sup><i>B E</i><sub>z</sub> / [1 + (<i>μB</i>)<sup>2</sup>], &nbsp;&nbsp; tan <i>δ</i> = |<i>v</i><sub>y</sub> / <i>v</i><sub>z</sub>| = <i>μB</i></div>
+  <p>At B = 1 T, the dimensionless Hall parameter μ B evaluates to 5.18 × 10⁻⁸ for Na⁺ and 7.90 × 10⁻⁸ for Cl⁻ (deflection angles of just 2.97 × 10⁻⁶ ° and 4.53 × 10⁻⁶ °), and the normal mobility suppression (μ B)² ~ 10⁻¹⁵ is negligible. A striking directional feature appears in Fig. 4: although Na⁺ and Cl⁻ migrate in opposite normal directions (+z vs. −z), the double sign reversal in q and <i>v</i><sub>z</sub> causes q (<i>v</i><sub>z</sub> ẑ × B x̂) to point toward +y for both species, yielding co-directional transverse Hall drift.</p>
+  <figure class="study-figure" id="07-ion-drift">
+    <img src="figures/en/07-ion-drift.svg" width="3375" height="1750" alt="Fig. 4. Low-field steady-state ionic drift in 25 °C water (E ∥ +z, B = 1 T ∥ +x): (a) drift paths with transverse displacement magnified by 10⁸; (b) quantitative Hall deflection tan δ.">
+    <figcaption><span class="figure-caption-text">Fig. 4. Low-field steady-state ionic drift in 25 °C water (E ∥ +z, B = 1 T ∥ +x): (a) drift paths with transverse displacement magnified by 10⁸; (b) quantitative Hall deflection tan δ.</span><span class="figure-links"><a href="figures/en/07-ion-drift.svg">SVG</a><a href="figures/en/07-ion-drift.png">PNG</a><a href="figures/en/07-ion-drift.webp">WebP</a></span></figcaption>
+  </figure>
+</section>
+<section class="page-start" aria-labelledby="sec-4-comparison">
+  <h2 id="sec-4-comparison">4. Comparison with Interfacial Electrostatic Forces (Electrode and Surrounding Ions)</h2>
+  <h3 id="sec-4-comparison-sub-1">4.1 Competition Regime Map and Force-Equality Criterion</h3>
+  <p>For a local total electric field E, the electrostatic force is |<i>F</i><sub>E</sub>| = e |E|, giving a force ratio |<i>F</i><sub>B</sub>| / |<i>F</i><sub>E</sub>| = v B sin θ / |E| and—for a purely normal electric field—a net-force tilt of arctan(|<i>F</i><sub>B</sub>| / |<i>F</i><sub>E</sub>|). Equality requires <i>v</i><sub>⊥</sub> = v sin θ = |E| / B; at B = 1 T, the required normal speed in m/s numerically equals the electric field in V/m. In the phase map of Fig. 5, typical double-layer fields (10⁵–10⁸ V/m) demand speeds of 10⁵–10⁸ m/s for parity. Thermally moving ions (~300 m/s) lie deep in the electric-dominated regime, whereas a 1 eV free electron (~5.9 × 10⁵ m/s) approaches the lower edge of the interfacial-field band.</p>
+  <figure class="study-figure" id="03-force-ratio">
+    <img class="compact" src="figures/en/03-force-ratio.svg" width="3375" height="1750" alt="Fig. 5. Regime map comparing 1 T Lorentz force and local electrostatic force across speed v and field |E|, marking typical double-layer fields (≥ 10⁵ V/m), Na⁺ thermal speed, and 1 eV electron speed.">
+    <figcaption><span class="figure-caption-text">Fig. 5. Regime map comparing 1 T Lorentz force and local electrostatic force across speed v and field |E|, marking typical double-layer fields (≥ 10⁵ V/m), Na⁺ thermal speed, and 1 eV electron speed.</span><span class="figure-links"><a href="figures/en/03-force-ratio.svg">SVG</a><a href="figures/en/03-force-ratio.png">PNG</a><a href="figures/en/03-force-ratio.webp">WebP</a></span></figcaption>
+  </figure>
+  <h3 id="sec-4-comparison-sub-2">4.2 Representative Force Magnitudes Across 14 Orders of Magnitude</h3>
+  <p>Fig. 6 and Table 4 place four tangential 1 T magnetic cases—slow drift (10⁻³ m/s), 25 °C one-component thermal rms speeds √(<i>k</i><sub>B</sub> T / m) for Na⁺ (328 m/s) and Cl⁻ (264 m/s), and a 1 eV free electron (5.93 × 10⁵ m/s)—directly alongside electrostatic forces from 0.1 to 100 MV/m. Thermal-ion magnetic forces (4–5 × 10⁻¹⁷ N) sit ~3,000–4,000× below a 1 MV/m electric force (1.60 × 10⁻¹³ N), whereas a 1 eV free electron reaches 9.50 × 10⁻¹⁴ N (59.3% of 1 MV/m).</p>
+  <figure class="study-figure" id="04-magnitudes">
+    <img class="compact" src="figures/en/04-magnitudes.svg" width="3375" height="1750" alt="Fig. 6. Representative 1 T magnetic forces versus electrostatic forces across 14 orders of magnitude (open circles indicate α = 90° magnetic peaks).">
+    <figcaption><span class="figure-caption-text">Fig. 6. Representative 1 T magnetic forces versus electrostatic forces across 14 orders of magnitude (open circles indicate α = 90° magnetic peaks).</span><span class="figure-links"><a href="figures/en/04-magnitudes.svg">SVG</a><a href="figures/en/04-magnitudes.png">PNG</a><a href="figures/en/04-magnitudes.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-4">
+    <p class="table-caption">Table 4. Representative Force Magnitudes (α = 90°, B = 1 T) and Ratios to a 1 MV/m Field</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Representative Case</th><th scope="col">Input</th><th scope="col">|Force| (N)</th><th scope="col">|<i>F</i><sub>B</sub>|/|<i>F</i><sub>E</sub>| at 1 MV/m</th></tr></thead><tbody><tr><td>Slow ionic drift (magnetic)</td><td>v = 10⁻³ m/s, α = 90°</td><td>1.60 × 10⁻²²</td><td>1.00 × 10⁻⁹</td></tr><tr><td>Na⁺ 1D thermal (magnetic)</td><td>v = 328 m/s, α = 90°</td><td>5.26 × 10⁻¹⁷</td><td>3.28 × 10⁻⁴</td></tr><tr><td>Cl⁻ 1D thermal (magnetic)</td><td>v = 264 m/s, α = 90°</td><td>4.24 × 10⁻¹⁷</td><td>2.64 × 10⁻⁴</td></tr><tr><td>1 eV free electron (magnetic)</td><td>v = 5.93 × 10⁵ m/s, α = 90°</td><td>9.50 × 10⁻¹⁴</td><td>0.593</td></tr><tr><td>Electrostatic field reference</td><td>E = 0.1 / 1 / 10 / 100 MV/m</td><td>1.60 × 10⁻¹⁴ to 1.60 × 10⁻¹¹</td><td>—</td></tr></tbody></table></div>
+  </div>
+  <h3 id="sec-4-comparison-sub-3">4.3 Mean Double-Layer Field vs. Screened Neighboring-Ion Force</h3>
+  <p>Addressing both electrode charge and surrounding ionic charge requires distinguishing their roles cleanly in continuum electrostatics: (1) The electrode&#x27;s effective diffuse-plane charge sets the boundary field <i>E</i><sub>z</sub>(0) = <i>ψ</i><sub>d</sub> / <i>λ</i><sub>D</sub>, which the diffuse counter-ion cloud screens via d<i>E</i><sub>z</sub>/dz = <i>ρ</i><sub>ion</sub>/ε to yield the exponentially decaying normal mean force |<i>F</i><sub>mean</sub>(z)| = e (<i>ψ</i><sub>d</sub> / <i>λ</i><sub>D</sub>) exp(−z / <i>λ</i><sub>D</sub>) (Fig. 7a). For 0.10 mol/L NaCl with <i>ψ</i><sub>d</sub> = +5 mV, <i>E</i><sub>z</sub>(0) ≈ 5.20 MV/m gives |<i>F</i><sub>mean</sub>(0)| ≈ 8.34 × 10⁻¹³ N, remaining 3.07 × 10⁻¹³ N at z = <i>λ</i><sub>D</sub> ≈ 0.961 nm. (2) The local discrete interaction with one specified neighboring ion at separation r follows the screened Coulomb law along the pair axis (Fig. 7b):</p>
+  <div class="eq-block">|<i>F</i><sub>pair</sub>(<i>r</i>)| = [ <i>e</i><sup>2</sup> / (4<i>π ε r</i><sup>2</sup>) ] · (1 + <i>r</i> / <i>λ</i><sub>D</sub>) · exp(−<i>r</i> / <i>λ</i><sub>D</sub>)</div>
+  <p>At r = <i>λ</i><sub>D</sub> ≈ 0.961 nm, this screened pair force reaches 2.35 × 10⁻¹² N—acting along the inter-ion vector (with arbitrary in-plane components, repelling like charges and attracting unlike charges) and exceeding the modest +5 mV mean field locally. When evaluating total forces, mean-field and discrete-ion contributions must be treated consistently to avoid double-counting the same neighbor.</p>
+  <figure class="study-figure" id="05-screening">
+    <img src="figures/en/05-screening.svg" width="3375" height="1750" alt="Fig. 7. Spatial decay of interfacial electrostatics in 25 °C, 0.10 mol/L aqueous NaCl: (a) diffuse-layer mean force |F_mean(z)| (ψ_d = +5 mV); (b) screened pair force |F_pair(r)| with repulsion/attraction inset.">
+    <figcaption><span class="figure-caption-text">Fig. 7. Spatial decay of interfacial electrostatics in 25 °C, 0.10 mol/L aqueous NaCl: (a) diffuse-layer mean force |<i>F</i><sub>mean</sub>(z)| (<i>ψ</i><sub>d</sub> = +5 mV); (b) screened pair force |<i>F</i><sub>pair</sub>(r)| with repulsion/attraction inset.</span><span class="figure-links"><a href="figures/en/05-screening.svg">SVG</a><a href="figures/en/05-screening.png">PNG</a><a href="figures/en/05-screening.webp">WebP</a></span></figcaption>
+  </figure>
+  <h3 id="sec-4-comparison-sub-4">4.4 Same-Point Comparison of All Three Forces at z = r = <i>λ</i><sub>D</sub></h3>
+  <p>To compare directions and magnitudes on one unified footing, Fig. 8 and Table 5 place the test particle at z = <i>λ</i><sub>D</sub> ≈ 0.961 nm with a +e neighbor at +<i>λ</i><sub>D</sub> along y, initial velocity along +z, and B = 1 T in the xz plane (φ = 0°). For Na⁺, the mean diffuse-layer force is +3.07 × 10⁻¹³ N along +z (decomposed into +8.34 × 10⁻¹³ N from the diffuse-plane boundary and −5.27 × 10⁻¹³ N from the counter-ion cloud), the neighbor repulsion is −2.35 × 10⁻¹² N along −y, and the maximum tangential magnetic force is only +5.26 × 10⁻¹⁷ N along +y—smaller by ~4.5 × 10⁴. For Cl⁻ or a 1 eV free electron, all three force vectors invert; replacing the neighbor with −e reverses only the pair force. On the shared log scale of Fig. 8(b), a 4–5 decade gap separates thermal-ion magnetic forces from interfacial electrostatics, whereas a 1 eV free electron reaches 31.0% of the mean electric force.</p>
+  <figure class="study-figure" id="08-local-comparison">
+    <img class="compact" src="figures/en/08-local-comparison.svg" width="3375" height="1750" alt="Fig. 8. Same-point comparison at z = r = λ_D = 0.961 nm (+e neighbor at +y, v along +z, B in xz): (a) yz-plane directions and mean-field decomposition for Na⁺; (b) three forces on a shared log scale.">
+    <figcaption><span class="figure-caption-text">Fig. 8. Same-point comparison at z = r = <i>λ</i><sub>D</sub> = 0.961 nm (+e neighbor at +y, v along +z, B in xz): (a) yz-plane directions and mean-field decomposition for Na⁺; (b) three forces on a shared log scale.</span><span class="figure-links"><a href="figures/en/08-local-comparison.svg">SVG</a><a href="figures/en/08-local-comparison.png">PNG</a><a href="figures/en/08-local-comparison.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-5">
+    <p class="table-caption">Table 5. Same-Point Force Comparison at z = r = <i>λ</i><sub>D</sub> ≈ 0.961 nm (α = 90°, φ = 0°, +e Neighbor at +y)</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Test Species</th><th scope="col">Tangential 1 T <i>F</i><sub>B</sub> (N)</th><th scope="col">Mean EDL <i>F</i><sub>E,mean</sub> (N)</th><th scope="col">+e Neighbor <i>F</i><sub>pair</sub> (N)</th><th scope="col">|<i>F</i><sub>B</sub>| / |<i>F</i><sub>E,mean</sub>|</th><th scope="col">|<i>F</i><sub>B</sub>| / |<i>F</i><sub>pair</sub>|</th></tr></thead><tbody><tr><td>Na⁺ (+e)</td><td>+5.26 × 10⁻¹⁷ (+y)</td><td>+3.07 × 10⁻¹³ (+z)*</td><td>−2.35 × 10⁻¹² (−y)</td><td>1.72 × 10⁻⁴</td><td>2.24 × 10⁻⁵</td></tr><tr><td>Cl⁻ (−e)</td><td>−4.24 × 10⁻¹⁷ (−y)</td><td>−3.07 × 10⁻¹³ (−z)*</td><td>+2.35 × 10⁻¹² (+y)</td><td>1.38 × 10⁻⁴</td><td>1.80 × 10⁻⁵</td></tr><tr><td>1 eV free electron (−e)</td><td>−9.50 × 10⁻¹⁴ (−y)</td><td>−3.07 × 10⁻¹³ (−z)*</td><td>+2.35 × 10⁻¹² (+y)</td><td>0.310</td><td>4.05 × 10⁻²</td></tr></tbody></table></div>
+    <p class="table-note">* Note: <i>F</i><sub>E,mean</sub> is the vector sum of the diffuse-plane boundary contribution (±8.34 × 10⁻¹³ N) and diffuse counter-ion cloud contribution (∓5.27 × 10⁻¹³ N); reversing neighbor charge flips <i>F</i><sub>pair</sub> only.</p>
+  </div>
+</section>
+<section class="page-start" aria-labelledby="sec-5-conclusions">
+  <h2 id="sec-5-conclusions">5. Conclusions, Model Boundaries, and Numerical Verification</h2>
+  <h3 id="sec-5-conclusions-sub-1">5.1 Principal Conclusions</h3>
+  <ul class="report-bullets">
+    <li>Lorentz force magnitude and orientation: For a normally moving electron or monovalent ion at 1 T, |<i>F</i><sub>B</sub>| = 1.602 × 10⁻¹⁹ v sin α N, strictly in the electrode plane perpendicular to <i>B</i><sub>∥</sub>—zero for normal B, maximum for tangential B, and opposite in sign for +e versus −e.</li>
+    <li>Trajectory deflection regimes: Collisionless dynamics yield straight lines, helices, or micron-scale circles (3.37–97.2 μm), whereas dense collisions in aqueous solution suppress single-ion drift deflection to tan δ = μ B ~ 10⁻⁸ with co-directional transverse tilt for cations and anions.</li>
+    <li>Dominance of interfacial electrostatics: Double-layer mean forces and screened neighbor-ion forces (10⁻¹³–10⁻¹² N) exceed 1 T thermal-ion magnetic forces (~10⁻¹⁷ N) by 4–5 orders of magnitude; only eV-scale free electrons (~10⁻¹³ N) experience magnetic forces comparable to moderate diffuse-layer electric fields.</li>
+  </ul>
+  <h3 id="sec-5-conclusions-sub-2">5.2 Physical Boundaries and Experimental Implications</h3>
+  <p>Three scope boundaries merit explicit note. First, the continuum diffuse-layer model (<i>ψ</i><sub>d</sub> = +5 mV) omits the compact Stern layer, dielectric saturation, and high-overpotential nonlinearity; real compact-layer fields (10⁸–10⁹ V/m) make electrostatics even more dominant. Second, the 1 eV free-electron benchmark represents an idealized free particle, whereas aqueous interfacial electron transfer involves quantum tunneling and solvated states. Third, the tiny single-ion deflection (10⁻⁸ rad) confirms why experimentally observed 1 T magnetoelectrochemical effects stem primarily from macroscopic magnetohydrodynamic (MHD) convection driven by the collective body force J × B rather than direct curving of individual ionic trajectories.</p>
+  <h3 id="sec-5-conclusions-sub-3">5.3 Cross-Engine Numerical Verification</h3>
+  <p>Every tabulated and plotted quantity was computed independently in MATLAB R2021b and Wolfram 15.0 and cross-verified by a standard-library Python checker (src/science.py, relative tolerance ≤ 2 × 10⁻⁹) across 4,032 force-sweep rows, 161 screening points, 1,806 3D trajectory samples, 222 same-point comparison rows (local_force_comparison.csv), and 9 gyration-scale rows (motion_scales.csv).</p>
+</section>
+<section aria-labelledby="references">
+  <h2 id="references">References</h2>
+  <ol class="ref-list">
+    <li><a href="https://openstax.org/books/university-physics-volume-2/pages/11-3-motion-of-a-charged-particle-in-a-magnetic-field">OpenStax, University Physics Volume 2, Section 11.3: Motion of a Charged Particle in a Magnetic Field</a></li>
+    <li><a href="https://openstax.org/books/university-physics-volume-2/pages/5-3-coulombs-law">OpenStax, University Physics Volume 2, Section 5.3: Coulomb&#x27;s Law</a></li>
+    <li><a href="https://doi.org/10.1016/C2011-0-05119-0">J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed., Chapter 14: Electrostatic Forces between Surfaces in Liquids</a></li>
+    <li><a href="https://www.wiley.com/en-us/Electrochemical+Methods%3A+Fundamentals+and+Applications%2C+2nd+Edition-p-9780471043720">A. J. Bard &amp; L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Chapter 13: Double-Layer Structure</a></li>
+    <li><a href="https://www.aqion.de/site/diffusion-coefficients">aqion, Diffusion Coefficients of Ions in Water (25 °C Infinite Dilution Values)</a></li>
+  </ol>
+</section>
+    </div>
+  </article>
+  <aside class="post-toc-rail" aria-label="Sections">
+    <div class="rail-title toc-heading">
+      <span>Sections</span>
+      <button class="control" data-toc-toggle data-close="Collapse" data-open="Expand" type="button" aria-expanded="true" aria-controls="desktop-toc">Collapse</button>
+    </div>
+    <nav id="desktop-toc" aria-label="Sections"><ol class="toc-list">
+  <li><a href="#sec-1-model">1. Research Problem, Physical Model, and Key Findings</a></li>
+  <li><a href="#sec-2-lorentz">2. Lorentz Force in a 1 T Tunable Field: Direction and Magnitude</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-1">2.1 Three-Dimensional Force Geometry and Orientation Anisotropy</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-2">2.2 Quantitative Scaling with Field Angle and Particle Speed</a></li>
+  <li><a href="#sec-3-motion">3. How the Lorentz Force Alters Electron and Ion Trajectories</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-1">3.1 Collisionless Limit: Straight Line, Helix, and Cyclotron Circle</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-2">3.2 Dense Solvent Collisions in Water: Tiny Transverse Hall Drift</a></li>
+  <li><a href="#sec-4-comparison">4. Comparison with Interfacial Electrostatic Forces (Electrode and Surrounding Ions)</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-1">4.1 Competition Regime Map and Force-Equality Criterion</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-2">4.2 Representative Force Magnitudes Across 14 Orders of Magnitude</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-3">4.3 Mean Double-Layer Field vs. Screened Neighboring-Ion Force</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-4">4.4 Same-Point Comparison of All Three Forces at z = r = <i>λ</i><sub>D</sub></a></li>
+  <li><a href="#sec-5-conclusions">5. Conclusions, Model Boundaries, and Numerical Verification</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-1">5.1 Principal Conclusions</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-2">5.2 Physical Boundaries and Experimental Implications</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-3">5.3 Cross-Engine Numerical Verification</a></li>
+  <li><a href="#references">References</a></li>
+</ol></nav>
+  </aside>
+</main>
+<footer class="ink-container site-footer">
+  <span>Electrode Lorentz · 1 T Independent Study</span>
+  <div class="mono resource-links"><a href="report-en.pdf">English PDF</a> <a href="index.html?lang=en">Study</a> <a href="https://github.com/yuxuan6426/electrode-lorentz-1t">Source</a></div>
+</footer>
+</body>
+</html>

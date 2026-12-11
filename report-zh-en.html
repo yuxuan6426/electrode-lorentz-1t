@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="针对电极–电解质溶液界面附近外加 1 T 可调方向磁场（垂直于电极表面、平行于电极表面及任意夹角）的物理场景，本文建立了包含法向入射一价荷电粒子（自由电子、一价阳离子 Na⁺ 与一价阴离子 Cl⁻）、电极双电层扩散平均场及周围离子屏蔽库仑作用的定量分析模型，并通过 MATLAB R2021b、Wolfram 15.0 与 Python 三方数值复核。结果表明：（1）法向运动粒子在 1 T 磁场中受到的初始洛伦兹力大小为 |F_B| = e v B sin α = 1.602 × 10⁻¹⁹ v sin α N，恒沿电极切平面且垂直于磁场切向分量，法向磁场为零、切向磁场最大，电子与阴离子受力方向与阳离子相反；（2）磁力不做功、仅改变运动方向，在无碰撞极限下形成直线、螺旋线或微米级回旋圆（切向 1 T 下 1 eV 自由电子、Na⁺、Cl⁻ 回旋半径分别为 3.37、78.2 与 97.2 μm），而在 25 °C 水溶液强碰撞阻尼下仅引起 10⁻⁸ rad 量级的极微弱横向霍尔偏转（Na⁺ 与 Cl⁻ 偏转角分别约 2.97 × 10⁻⁶ ° 与 4.53 × 10⁻⁶ °）；（3）在 0.10 mol/L NaCl 扩散层典型位置 z = r = λ_D ≈ 0.961 nm 处，平均静电力（3.07 × 10⁻¹³ N，沿法向）与单个邻近离子屏蔽库仑力（2.35 × 10⁻¹² N，沿离子连线）较热运动离子的最大 1 T 磁力（4.24–5.26 × 10⁻¹⁷ N）高出 4–5 个数量级；仅对 1 eV 级高速自由电子（最大磁力 9.50 × 10⁻¹⁴ N），磁力才进入与双电层平均静电力可比拟的同一量级（约 31%）。">
+<title>1 T 可调磁场下电极–溶液界面荷电粒子的洛伦兹力与静电力对比研究 — Electrode Lorentz</title>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Playfair+Display:ital,wght@0,600..700;1,600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&amp;family=Noto+Serif+SC:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="pages.css">
+<script>try { document.documentElement.classList.toggle("dark", localStorage.getItem("electrode-theme") === "dark"); } catch {}</script>
+<script defer src="pages.js"></script>
+</head>
+<body>
+<header class="masthead ink-container">
+  <div class="masthead-row">
+    <a class="masthead-brand" href="index.html">
+      <strong>Electrode Lorentz</strong>
+      <span class="masthead-subtitle">Magnetic &amp; Electric Forces at 1 T</span>
+    </a>
+    <div class="masthead-tools">
+      <a class="control" href="report-zh-en.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a>
+      <a class="control" href="report-en.html" lang="en" hreflang="en">English</a>
+      <button class="control theme-toggle" id="theme-toggle" type="button" aria-label="切换明暗阅读模式"><span id="theme-toggle-label">LIGHT</span></button>
+    </div>
+  </div>
+  <nav class="site-nav" aria-label="主导航">
+    <div class="nav-links">
+      <a href="index.html">Study</a>
+      <a href="index.html#calculator">Calculator</a>
+      <a href="#01-directions">Figures</a>
+      <a href="report-zh-en.html" aria-current="page">Print Edition</a>
+    </div>
+    <div class="nav-tools">
+      <a href="https://github.com/yuxuan6426/electrode-lorentz-1t">GITHUB</a>
+      <a href="index.html#downloads">DATA</a>
+    </div>
+  </nav>
+</header>
+<main class="site-main ink-container post-shell">
+  <aside class="post-meta-rail" aria-label="报告元信息">
+    <p class="rail-title section-label">Independent Study · 课题研究报告</p>
+    <dl class="meta-list">
+      <div><dt class="meta-label">磁场条件</dt><dd class="mono">B = 1 T (α ∈ 0–180°)</dd></div>
+      <div><dt class="meta-label">基准体系</dt><dd>0.10 mol/L NaCl · 25 °C</dd></div>
+      <div><dt class="meta-label">数值复核</dt><dd>MATLAB · Wolfram · Python</dd></div>
+      <div><dt class="meta-label">报告构成</dt><dd>5 章 · 8 图 · 5 表</dd></div>
+    </dl>
+    <div class="mono resource-links"><a href="report-zh-en.pdf">中文 PDF</a> <a href="index.html#calculator">在线计算器</a> <a href="index.html#downloads">原始数据</a></div>
+  </aside>
+  <article class="post-main">
+    <p class="section-label">Independent Study · 课题研究报告</p>
+    <h1 class="report-title">1 T 可调磁场下电极–溶液界面荷电粒子的洛伦兹力与静电力对比研究</h1>
+    <p class="report-subtitle">方向规律、运动轨迹改变机制与界面静电力（电极荷电及周围离子荷电）的定量对照</p>
+    <div class="question-box">
+      <div class="section-label">Research Question · 研究原题</div>
+      <p>电极溶液界面附近，如果磁场强度是 1 T（方向可以调整：垂直于电极表面、平行于电极表面、与电极呈任意角度），它对垂直于电极运动的荷电粒子（电子或一价的阴离子、阳离子）的洛伦兹力多大？它将如何改变电子或离子的运动方向？与荷电粒子感受到的静电力（电极本身荷电，周围的离子荷电）相比，方向与力的大小如何？</p>
+    </div>
+    <div class="abstract">
+      <div class="section-label">Abstract · 摘要</div>
+      <p>针对电极–电解质溶液界面附近外加 1 T 可调方向磁场（垂直于电极表面、平行于电极表面及任意夹角）的物理场景，本文建立了包含法向入射一价荷电粒子（自由电子、一价阳离子 Na⁺ 与一价阴离子 Cl⁻）、电极双电层扩散平均场及周围离子屏蔽库仑作用的定量分析模型，并通过 MATLAB R2021b、Wolfram 15.0 与 Python 三方数值复核。结果表明：（1）法向运动粒子在 1 T 磁场中受到的初始洛伦兹力大小为 |<i>F</i><sub>B</sub>| = e v B sin α = 1.602 × 10⁻¹⁹ v sin α N，恒沿电极切平面且垂直于磁场切向分量，法向磁场为零、切向磁场最大，电子与阴离子受力方向与阳离子相反；（2）磁力不做功、仅改变运动方向，在无碰撞极限下形成直线、螺旋线或微米级回旋圆（切向 1 T 下 1 eV 自由电子、Na⁺、Cl⁻ 回旋半径分别为 3.37、78.2 与 97.2 μm），而在 25 °C 水溶液强碰撞阻尼下仅引起 10⁻⁸ rad 量级的极微弱横向霍尔偏转（Na⁺ 与 Cl⁻ 偏转角分别约 2.97 × 10⁻⁶ ° 与 4.53 × 10⁻⁶ °）；（3）在 0.10 mol/L NaCl 扩散层典型位置 z = r = <i>λ</i><sub>D</sub> ≈ 0.961 nm 处，平均静电力（3.07 × 10⁻¹³ N，沿法向）与单个邻近离子屏蔽库仑力（2.35 × 10⁻¹² N，沿离子连线）较热运动离子的最大 1 T 磁力（4.24–5.26 × 10⁻¹⁷ N）高出 4–5 个数量级；仅对 1 eV 级高速自由电子（最大磁力 9.50 × 10⁻¹⁴ N），磁力才进入与双电层平均静电力可比拟的同一量级（约 31%）。</p>
+    </div>
+    <hr class="report-rule">
+    <div class="report-links mono resource-links"><a href="report-zh-en.pdf">中文 PDF</a> <a href="index.html#calculator">在线计算器</a> <a href="index.html#downloads">原始数据</a></div>
+    <details class="toc-mobile" open>
+      <summary class="section-label">Sections · 报告目录</summary>
+      <nav aria-label="Sections · 报告目录"><ol class="toc-list">
+  <li><a href="#sec-1-model">1. 研究问题、物理模型与核心结论速览</a></li>
+  <li><a href="#sec-2-lorentz">2. 1 T 可调方向磁场下的洛伦兹力：方向与大小规律</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-1">2.1 三维受力方向与磁场取向的各向异性</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-2">2.2 磁力大小随夹角与粒子速度的定量标度</a></li>
+  <li><a href="#sec-3-motion">3. 洛伦兹力如何改变电子与离子的运动方向</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-1">3.1 理想无碰撞极限：直线、螺旋线与回旋圆</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-2">3.2 真实水溶液强碰撞环境：极微弱横向霍尔漂移</a></li>
+  <li><a href="#sec-4-comparison">4. 与界面静电力（电极荷电与周围离子荷电）的方向及大小对比</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-1">4.1 磁力与局部静电力的竞争相图及等力临界条件</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-2">4.2 跨 14 个数量级的代表力值横评</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-3">4.3 电极荷电产生的双电层平均场与周围离子屏蔽库仑力</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-4">4.4 同一界面位置（z = r = <i>λ</i><sub>D</sub>）的三力方向与量级终极对照</a></li>
+  <li><a href="#sec-5-conclusions">5. 主要研究结论、模型边界与数值复核</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-1">5.1 核心研究结论</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-2">5.2 物理模型适用边界与实验推论</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-3">5.3 双引擎交叉数值复核口径</a></li>
+  <li><a href="#references">参考文献</a></li>
+</ol></nav>
+    </details>
+    <div class="report-content">
+<section aria-labelledby="sec-1-model">
+  <h2 id="sec-1-model">1. 研究问题、物理模型与核心结论速览</h2>
+  <p>在磁电化学与界面输运研究中，外加 1 T 级稳恒磁场能否直接偏转电极–溶液界面附近的单个电子或电解质离子，以及磁力与界面原有静电力孰轻孰重，是判断磁场作用机制（单粒子轨道偏转 vs 宏观磁流体对流）的物理起点。为此，本文建立右手直角坐标系：令电极表面位于 xy 平面，+z 轴沿界面外法线指向电解质溶液。荷电粒子（电荷量 q = ±e，其中 e = 1.602176634 × 10⁻¹⁹ C）以垂直于电极表面的初速度 v₀ = ±v ẑ 运动；磁感应强度 B = 1 T，其相对 +z 轴的极角为 α ∈ [0°, 180°]，在电极平面内的投影相对 +x 轴的方位角为 φ ∈ [0°, 360°)，即 B = B (sin α cos φ, sin α sin φ, cos α)。</p>
+  <div class="eq-block"><b><i>F</i></b><sub>B</sub> = <i>q</i> (<b><i>v</i></b><sub>0</sub> × <b><i>B</i></b>) = <i>q</i> (±<i>v</i>) <i>B</i> sin <i>α</i> (−sin <i>φ</i>, cos <i>φ</i>, 0), &nbsp;&nbsp;&nbsp; <b><i>F</i></b><sub>E</sub> = <i>q</i> <b><i>E</i></b><sub>total</sub></div>
+  <p>界面静电力按物理来源严格区分为两类：其一是由电极有效边界电荷与扩散离子云共同建立的宏观法向平均场 <i>E</i><sub>z</sub>(z)，在 25 °C、0.10 mol/L NaCl 水溶液（<i>ε</i><sub>r</sub> = 78.3、扩散层起点电势 <i>ψ</i><sub>d</sub> = +5 mV）的线性 Debye–Hückel 近似下，德拜屏蔽长度 <i>λ</i><sub>D</sub> = √(ε <i>k</i><sub>B</sub> T / (2 e² n₀)) ≈ 0.961 nm，平均电势呈 ψ(z) = <i>ψ</i><sub>d</sub> exp(−z/<i>λ</i><sub>D</sub>) 衰减；其二是由某一个指定邻近离子产生的局域屏蔽库仑作用 <i>F</i><sub>pair</sub>(r)，沿两离子连线指向，同号相斥、异号相吸。下表先以总览形式直接回应原题三问，随后各节给出逐项推导与图谱证据。</p>
+  <div class="table-block" id="table-1">
+    <p class="table-caption">表 1  核心研究问题定量结论总览（B = 1 T，法向入射一价荷电粒子）</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">原题核心子问题</th><th scope="col">定量结论与物理规律</th><th scope="col">对应图示</th></tr></thead><tbody><tr><td>① 1 T 磁场下的洛伦兹力多大、方向如何？</td><td>|<i>F</i><sub>B</sub>| = e v B sin α = 1.602 × 10⁻¹⁹ v sin α N；恒位于电极切平面内且垂直于 B 的切向投影。法向磁场 (α = 0°/180°) 为零，切向磁场 (α = 90°) 最大；电子/阴离子与阳离子受力反向。</td><td>图 1、图 2</td></tr><tr><td>② 如何改变电子或离子的运动方向？</td><td>无碰撞理想极限下按 α = 0° / 45° / 90° 分别作直线、螺旋线与圆周运动（<i>r</i><sub>c</sub> 约 3.37–97.2 μm），正负电荷旋向相反；真实水溶液中强碰撞将单离子偏转压制至 tan δ = μ B ~ 10⁻⁸（仅 10⁻⁶ 度量级），且 Na⁺ 与 Cl⁻ 法向反向迁移却同向侧偏。</td><td>图 3、图 4</td></tr><tr><td>③ 与界面静电力（电极 + 周围离子）相比如何？</td><td>典型双电层电场 (10⁵–10⁸ V/m) 与邻离子屏蔽库仑力处于 10⁻¹⁴–10⁻¹¹ N 量级。在 z = r = <i>λ</i><sub>D</sub> ≈ 0.961 nm 处，热运动离子磁力 (~10⁻¹⁷ N) 比平均静电力 (3.07 × 10⁻¹³ N) 和邻离子力 (2.35 × 10⁻¹² N) 小 4–5 个数量级；仅 1 eV 自由电子磁力 (9.50 × 10⁻¹⁴ N) 可与平均静电力比肩（约 31%）。</td><td>图 5–图 8</td></tr></tbody></table></div>
+  </div>
+</section>
+<section class="page-start" aria-labelledby="sec-2-lorentz">
+  <h2 id="sec-2-lorentz">2. 1 T 可调方向磁场下的洛伦兹力：方向与大小规律</h2>
+  <h3 id="sec-2-lorentz-sub-1">2.1 三维受力方向与磁场取向的各向异性</h3>
+  <p>因为粒子初速度严格沿电极法向（±z），叉乘 v₀ × B 自动滤去磁场的法向分量 <i>B</i><sub>z</sub> = B cos α，仅由平行于电极表面的切向分量 <i>B</i><sub>∥</sub> = B sin α 贡献磁力。因此，无论磁场与电极呈何种倾角 α，初始洛伦兹力恒平行于电极表面（<i>F</i><sub>B,z</sub> ≡ 0），且在 xy 平面内与 <i>B</i><sub>∥</sub> 严格正交（图 1）。当粒子朝向溶液运动（+z）且磁场位于 xz 平面（φ = 0°）时，一价阳离子（+e）所受初始磁力沿 +y 方向，电子与一价阴离子（−e）同属负电荷分支、受力沿 −y 方向。若粒子改为朝向电极入射（−z）或把磁场反向，全部磁力矢量同步翻转 180°；而沿法向的平均静电力始终只沿 +z 或 −z 作用，与初始磁力在空间上正交。</p>
+  <figure class="study-figure" id="01-directions">
+    <img src="figures/zh-en/01-directions.svg" width="3375" height="1750" alt="图 1  法向初速度（+z）下电极–溶液界面三维受力几何、电极平面 xy 俯视正交关系与法向分量对照（B = 1 T，静态示出 α = 45°、φ = 0°；网页版为全角度连续扫描动图）。">
+    <figcaption><span class="figure-caption-text">图 1  法向初速度（+z）下电极–溶液界面三维受力几何、电极平面 xy 俯视正交关系与法向分量对照（B = 1 T，静态示出 α = 45°、φ = 0°；网页版为全角度连续扫描动图）。</span><span class="figure-links"><a href="figures/zh-en/01-directions.svg">SVG</a><a href="figures/zh-en/01-directions.png">PNG</a><a href="figures/zh-en/01-directions.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-2">
+    <p class="table-caption">表 2  磁场取向（垂直、斜向、平行于电极）对初始磁力与无碰撞轨迹的影响</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">磁场取向</th><th scope="col">极角 α</th><th scope="col">初始磁力大小 |<i>F</i><sub>B</sub>|</th><th scope="col">初始磁力方向（v 沿 +z，φ = 0°）</th><th scope="col">理想无碰撞轨迹</th></tr></thead><tbody><tr><td>垂直于电极表面（法向）</td><td>0° 或 180°</td><td>0</td><td>无磁力作用</td><td>沿法向匀速直线</td></tr><tr><td>与电极呈任意斜角</td><td>0° &lt; α &lt; 180°</td><td>e v B sin α（45° 时为 0.707 e v B）</td><td>+e 沿 +y；−e（电子/阴离子）沿 −y</td><td>绕 B 轴作等螺距螺旋线</td></tr><tr><td>平行于电极表面（切向）</td><td>90°</td><td>e v B（最大值）</td><td>+e 沿 +y；−e（电子/阴离子）沿 −y（在电极面内与 B 正交）</td><td>在垂直于 B 的平面内作回旋圆</td></tr></tbody></table></div>
+  </div>
+  <h3 id="sec-2-lorentz-sub-2">2.2 磁力大小随夹角与粒子速度的定量标度</h3>
+  <p>对电子与任意一价离子，电荷量绝对值均为元电荷 e = 1.602176634 × 10⁻¹⁹ C。在 B = 1 T 下，洛伦兹力模长满足正弦规律：</p>
+  <div class="eq-block">|<i>F</i><sub>B</sub>| = <i>e v B</i> sin <i>θ</i> = (1.602176634 × 10<sup>−19</sup>) · <i>v</i> · sin <i>θ</i> &nbsp;[N] &nbsp;&nbsp;(<i>v</i> in m/s)</div>
+  <p>如图 2(a) 所示，磁场垂直于电极表面（θ = 0° 或 180°）时磁力严格为零；斜向 45° 时达到最大值的 √2/2 ≈ 0.707 倍；磁场平行于电极表面（θ = 90°）时取得最大值 e v B。图 2(b) 进一步在对数坐标下展示速度跨越 9 个数量级（10⁻³ 至 10⁶ m/s）时的绝对磁力：以 v = 100 m/s 为例，切向最大磁力为 1.602 × 10⁻¹⁷ N。必须强调，在相同速度与夹角下，电子、Na⁺ 与 Cl⁻ 所受磁力大小完全一致，但因电子质量比 Na⁺ 轻约 4.2 × 10⁴ 倍，其磁加速度和曲率半径与离子存在显著量级分化。</p>
+  <figure class="study-figure" id="02-angle">
+    <img src="figures/zh-en/02-angle.svg" width="3375" height="1750" alt="图 2  1 T 磁场中洛伦兹力大小随夹角 θ 的变化：（a）归一化正弦因子 sin θ；（b）四档代表速度（10⁻³ 至 10⁶ m/s）下的对数绝对磁力 |F_B|。">
+    <figcaption><span class="figure-caption-text">图 2  1 T 磁场中洛伦兹力大小随夹角 θ 的变化：（a）归一化正弦因子 sin θ；（b）四档代表速度（10⁻³ 至 10⁶ m/s）下的对数绝对磁力 |<i>F</i><sub>B</sub>|。</span><span class="figure-links"><a href="figures/zh-en/02-angle.svg">SVG</a><a href="figures/zh-en/02-angle.png">PNG</a><a href="figures/zh-en/02-angle.webp">WebP</a></span></figcaption>
+  </figure>
+</section>
+<section class="page-start" aria-labelledby="sec-3-motion">
+  <h2 id="sec-3-motion">3. 洛伦兹力如何改变电子与离子的运动方向</h2>
+  <h3 id="sec-3-motion-sub-1">3.1 理想无碰撞极限：直线、螺旋线与回旋圆</h3>
+  <p>因为磁力 <i>F</i><sub>B</sub> 始终垂直于瞬时速度 v，磁场对粒子不做功，粒子速率 |v| 与动能保持守恒，仅速度矢量绕磁场方向以回旋角频率 <i>ω</i><sub>c</sub> = e B / m 连续旋转。将初速度分解为平行于 B 的分量 <i>v</i><sub>∥</sub> = v₀ cos α（保持恒定）和垂直于 B 的分量 <i>v</i><sub>⊥</sub> = v₀ sin α（作圆周旋转），在无电场、无碰撞的均匀 1 T 磁场中呈现三类典型轨迹（图 3）：法向磁场（α = 0°）下无偏转，粒子沿 +z 作直线运动；斜向磁场（α = 45°）下粒子一边沿 B 方向漂移、一边绕 B 旋转，形成螺旋线；切向磁场（α = 90°）下粒子在垂直于 B 的平面内作半径 <i>r</i><sub>c</sub> = m v₀ / (e B) 的完整圆周回旋。正电荷（+e）与负电荷（−e）的回旋方向严格相反（图 3 中蓝红对称支）。</p>
+  <figure class="study-figure" id="06-free-trajectories">
+    <img src="figures/zh-en/06-free-trajectories.svg" width="3375" height="1750" alt="图 3  均匀 1 T 磁场（E = 0、无碰撞）中一个回旋周期（0–2π）的自由粒子三维轨迹（坐标单位 v₀/ω_c）：（a）法向直线；（b）斜向 45° 螺旋线；（c）切向 90° 回旋圆。">
+    <figcaption><span class="figure-caption-text">图 3  均匀 1 T 磁场（E = 0、无碰撞）中一个回旋周期（0–2π）的自由粒子三维轨迹（坐标单位 v₀/<i>ω</i><sub>c</sub>）：（a）法向直线；（b）斜向 45° 螺旋线；（c）切向 90° 回旋圆。</span><span class="figure-links"><a href="figures/zh-en/06-free-trajectories.svg">SVG</a><a href="figures/zh-en/06-free-trajectories.png">PNG</a><a href="figures/zh-en/06-free-trajectories.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-3">
+    <p class="table-caption">表 3  三类代表荷电粒子在切向 1 T 磁场下的瞬时磁力、无碰撞回旋尺度与水溶液漂移偏角</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">粒子类型</th><th scope="col">代表速度 v (m/s)</th><th scope="col">切向 1 T 磁力 |<i>F</i><sub>B</sub>| (N)</th><th scope="col">磁加速度 <i>a</i><sub>B</sub> (m/s²)</th><th scope="col">回旋半径 <i>r</i><sub>c</sub> (μm)</th><th scope="col">回旋周期 <i>T</i><sub>c</sub></th><th scope="col">水溶液漂移偏角 δ</th></tr></thead><tbody><tr><td>自由电子 (1 eV)</td><td>5.93 × 10⁵</td><td>9.50 × 10⁻¹⁴</td><td>1.04 × 10¹⁷</td><td>3.37</td><td>35.7 ps</td><td>—（非水合自由模型）</td></tr><tr><td>Na⁺ (25 °C 热运动)</td><td>328</td><td>5.26 × 10⁻¹⁷</td><td>1.38 × 10⁹</td><td>78.2</td><td>1.50 μs</td><td>2.97 × 10⁻⁶ ° (tan δ = 5.18 × 10⁻⁸)</td></tr><tr><td>Cl⁻ (25 °C 热运动)</td><td>264</td><td>4.24 × 10⁻¹⁷</td><td>7.20 × 10⁸</td><td>97.2</td><td>2.31 μs</td><td>4.53 × 10⁻⁶ ° (tan δ = 7.90 × 10⁻⁸)</td></tr></tbody></table></div>
+  </div>
+  <h3 id="sec-3-motion-sub-2">3.2 真实水溶液强碰撞环境：极微弱横向霍尔漂移</h3>
+  <p>在真实电解质水溶液中，水合离子与水分子的碰撞时间尺度约为 10⁻¹³ s，比表 3 中 1 T 下的离子回旋周期（1.50–2.31 μs）短 7 个数量级，且回旋半径（78–97 μm）远大于双电层厚度（~1 nm）与分子平均自由程。因此，水溶液中的离子不可能完成完整的自由回旋，而应采用低场线性阻尼迁移率模型描述其平均运动。令正迁移率 μ = e D / (<i>k</i><sub>B</sub> T)、电荷符号 s = q/e，对 25 °C 无限稀释扩散系数 D(Na⁺) = 1.33 × 10⁻⁹ m²/s、D(Cl⁻) = 2.03 × 10⁻⁹ m²/s，当法向电场 E 沿 +z、切向磁场 B = 1 T 沿 +x 时，稳态平均漂移速度满足：</p>
+  <div class="eq-block"><i>v</i><sub>z</sub> = <i>s μ E</i><sub>z</sub> / [1 + (<i>μB</i>)<sup>2</sup>], &nbsp;&nbsp; <i>v</i><sub>y</sub> = <i>μ</i><sup>2</sup><i>B E</i><sub>z</sub> / [1 + (<i>μB</i>)<sup>2</sup>], &nbsp;&nbsp; tan <i>δ</i> = |<i>v</i><sub>y</sub> / <i>v</i><sub>z</sub>| = <i>μB</i></div>
+  <p>计算给出切向 1 T 下 Na⁺ 与 Cl⁻ 的无量纲霍尔参数 μ B 分别为 5.18 × 10⁻⁸ 与 7.90 × 10⁻⁸（偏转角 δ 仅为 2.97 × 10⁻⁶ ° 与 4.53 × 10⁻⁶ °），法向有效迁移率的磁场衰减项 (μ B)² ~ 10⁻¹⁵ 可完全忽略。值得注意的方向特征是（图 4）：虽然 Na⁺ 与 Cl⁻ 在电场下沿法向反向迁移（分别朝向 +z 与 −z），但由于 q 与 <i>v</i><sub>z</sub> 同时反号，q (<i>v</i><sub>z</sub> ẑ × B x̂) 对二者均指向 +y，从而使正负离子产生同向的极微弱横向漂移。</p>
+  <figure class="study-figure" id="07-ion-drift">
+    <img src="figures/zh-en/07-ion-drift.svg" width="3375" height="1750" alt="图 4  25 °C 水溶液中 Na⁺ 与 Cl⁻ 在 E ∥ +z、B = 1 T ∥ +x 下的低场稳态平均漂移：（a）横向位移放大 10⁸ 倍后的轨迹方向；（b）霍尔偏转角 tan δ 定量对照。">
+    <figcaption><span class="figure-caption-text">图 4  25 °C 水溶液中 Na⁺ 与 Cl⁻ 在 E ∥ +z、B = 1 T ∥ +x 下的低场稳态平均漂移：（a）横向位移放大 10⁸ 倍后的轨迹方向；（b）霍尔偏转角 tan δ 定量对照。</span><span class="figure-links"><a href="figures/zh-en/07-ion-drift.svg">SVG</a><a href="figures/zh-en/07-ion-drift.png">PNG</a><a href="figures/zh-en/07-ion-drift.webp">WebP</a></span></figcaption>
+  </figure>
+</section>
+<section class="page-start" aria-labelledby="sec-4-comparison">
+  <h2 id="sec-4-comparison">4. 与界面静电力（电极荷电与周围离子荷电）的方向及大小对比</h2>
+  <h3 id="sec-4-comparison-sub-1">4.1 磁力与局部静电力的竞争相图及等力临界条件</h3>
+  <p>记荷电粒子所处位置的局部总静电场为 E，则静电力大小为 |<i>F</i><sub>E</sub>| = e |E|，磁力与静电力之比为 |<i>F</i><sub>B</sub>| / |<i>F</i><sub>E</sub>| = v B sin θ / |E|。当电场纯粹沿法向且两力均非零时，合力相对静电力方向的偏角为 arctan(|<i>F</i><sub>B</sub>| / |<i>F</i><sub>E</sub>|)。两力相等的临界条件为 <i>v</i><sub>⊥</sub> = v sin θ = |E| / B。在 B = 1 T 下，这对应极其直观的数值判据：速度（m/s）须在数值上等于场强（V/m）。如图 5 相图所示，电极–溶液界面典型双电层电场位于 10⁵–10⁸ V/m 区间，对应等力临界法向速度高达 10⁵–10⁸ m/s。室温下水合离子的热速度仅 ~300 m/s，深处静电力主导区（|<i>F</i><sub>B</sub>| / |<i>F</i><sub>E</sub>| ≪ 1）；只有动能达 eV 量级的高速自由电子（~5.9 × 10⁵ m/s）才可逼近等力边界。</p>
+  <figure class="study-figure" id="03-force-ratio">
+    <img class="compact" src="figures/zh-en/03-force-ratio.svg" width="3375" height="1750" alt="图 5  1 T 磁场下洛伦兹力与局部静电力的竞争相图（等力边界 |E| = v B sin α），标注典型界面双电层场强下限（10⁵ V/m）、Na⁺ 热速度与 1 eV 自由电子特征速度。">
+    <figcaption><span class="figure-caption-text">图 5  1 T 磁场下洛伦兹力与局部静电力的竞争相图（等力边界 |E| = v B sin α），标注典型界面双电层场强下限（10⁵ V/m）、Na⁺ 热速度与 1 eV 自由电子特征速度。</span><span class="figure-links"><a href="figures/zh-en/03-force-ratio.svg">SVG</a><a href="figures/zh-en/03-force-ratio.png">PNG</a><a href="figures/zh-en/03-force-ratio.webp">WebP</a></span></figcaption>
+  </figure>
+  <h3 id="sec-4-comparison-sub-2">4.2 跨 14 个数量级的代表力值横评</h3>
+  <p>为直观把握绝对力值差异，图 6 与表 4 汇总了四档代表性粒子运动（缓慢漂移 10⁻³ m/s、25 °C 下 Na⁺ 与 Cl⁻ 的单分量热均方根速度 √(<i>k</i><sub>B</sub> T / m) 约 328 与 264 m/s、以及 1 eV 自由电子 5.93 × 10⁵ m/s）的切向 1 T 磁力，与四档界面电场（0.1、1、10、100 MV/m）静电力在同一对数轴上的分布。可见离子稳态漂移磁力微弱至 10⁻²² N，热运动瞬时磁力为 4–5 × 10⁻¹⁷ N，较 1 MV/m 静电力（1.60 × 10⁻¹³ N）低约 3,000–4,000 倍；而 1 eV 自由电子瞬时磁力达 9.50 × 10⁻¹⁴ N，达到 1 MV/m 静电力的 59.3%。</p>
+  <figure class="study-figure" id="04-magnitudes">
+    <img class="compact" src="figures/zh-en/04-magnitudes.svg" width="3375" height="1750" alt="图 6  不同速度下的 1 T 磁力与典型界面电场静电力的数量级分布（空心圆标注 α = 90° 磁力峰值参考）。">
+    <figcaption><span class="figure-caption-text">图 6  不同速度下的 1 T 磁力与典型界面电场静电力的数量级分布（空心圆标注 α = 90° 磁力峰值参考）。</span><span class="figure-links"><a href="figures/zh-en/04-magnitudes.svg">SVG</a><a href="figures/zh-en/04-magnitudes.png">PNG</a><a href="figures/zh-en/04-magnitudes.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-4">
+    <p class="table-caption">表 4  不同粒子运动状态（α = 90°、B = 1 T）与典型界面电场的受力大小对照</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">代表工况</th><th scope="col">输入条件</th><th scope="col">力的大小 |F| (N)</th><th scope="col">相对 1 MV/m 静电力比值 |<i>F</i><sub>B</sub>|/|<i>F</i><sub>E</sub>|</th></tr></thead><tbody><tr><td>低速离子漂移示例（磁力）</td><td>v = 10⁻³ m/s，α = 90°</td><td>1.60 × 10⁻²²</td><td>1.00 × 10⁻⁹</td></tr><tr><td>Na⁺ 单分量热运动（磁力）</td><td>v = 328 m/s，α = 90°</td><td>5.26 × 10⁻¹⁷</td><td>3.28 × 10⁻⁴</td></tr><tr><td>Cl⁻ 单分量热运动（磁力）</td><td>v = 264 m/s，α = 90°</td><td>4.24 × 10⁻¹⁷</td><td>2.64 × 10⁻⁴</td></tr><tr><td>1 eV 自由电子（磁力）</td><td>v = 5.93 × 10⁵ m/s，α = 90°</td><td>9.50 × 10⁻¹⁴</td><td>0.593</td></tr><tr><td>宏观静电场力（参考区间）</td><td>E = 0.1 / 1 / 10 / 100 MV/m</td><td>1.60 × 10⁻¹⁴ 至 1.60 × 10⁻¹¹</td><td>—</td></tr></tbody></table></div>
+  </div>
+  <h3 id="sec-4-comparison-sub-3">4.3 电极荷电产生的双电层平均场与周围离子屏蔽库仑力</h3>
+  <p>原题明确要求同时考察“电极本身荷电”与“周围的离子荷电”两类静电来源。在连续介质双电层理论中，二者的空间角色需要严格区分：（1）电极表面的有效边界电荷决定扩散层起点的边界电场 <i>E</i><sub>z</sub>(0) = <i>ψ</i><sub>d</sub> / <i>λ</i><sub>D</sub>，而扩散层内周围反离子云的净空间电荷密度 <i>ρ</i><sub>ion</sub>(z) 通过高斯定律 d<i>E</i><sub>z</sub>/dz = <i>ρ</i><sub>ion</sub>/ε 逐层屏蔽该边界场，两者共同合成沿法向指数衰减的宏观平均静电力 |<i>F</i><sub>mean</sub>(z)| = e (<i>ψ</i><sub>d</sub> / <i>λ</i><sub>D</sub>) exp(−z / <i>λ</i><sub>D</sub>)（图 7a）。在 0.10 mol/L NaCl、<i>ψ</i><sub>d</sub> = +5 mV 算例中，扩散层起点 z = 0 处 <i>E</i><sub>z</sub> ≈ 5.20 MV/m、|<i>F</i><sub>mean</sub>(0)| ≈ 8.34 × 10⁻¹³ N，衰减至 z = <i>λ</i><sub>D</sub> ≈ 0.961 nm 处仍达 3.07 × 10⁻¹³ N。（2）若考察某一个具体的近邻离散离子（位于距受试粒子距离 r 处）造成的局域涨落作用，则需采用介电连续体中的屏蔽库仑力模型（图 7b）：</p>
+  <div class="eq-block">|<i>F</i><sub>pair</sub>(<i>r</i>)| = [ <i>e</i><sup>2</sup> / (4<i>π ε r</i><sup>2</sup>) ] · (1 + <i>r</i> / <i>λ</i><sub>D</sub>) · exp(−<i>r</i> / <i>λ</i><sub>D</sub>)</div>
+  <p>在典型离子间距 r = <i>λ</i><sub>D</sub> ≈ 0.961 nm 处，单个邻近离子的屏蔽库仑力高达 2.35 × 10⁻¹² N，不仅在方向上可具有任意切向分量（沿两离子连线，同号相斥、异号相吸），其瞬时局域量级亦超过温和扩散层电势（+5 mV）下的平均法向场力。计算总瞬时力时，两类静电力应在同一微观或平均场统计框架下处理，避免重复计入同一离子的平均场贡献。</p>
+  <figure class="study-figure" id="05-screening">
+    <img src="figures/zh-en/05-screening.svg" width="3375" height="1750" alt="图 7  25 °C、0.10 mol/L NaCl 水溶液中的界面静电力空间衰减：（a）扩散层平均静电力 |F_mean(z)|（ψ_d = +5 mV）；（b）指定邻近离子屏蔽库仑力 |F_pair(r)| 与同号相斥/异号相吸方向示意。">
+    <figcaption><span class="figure-caption-text">图 7  25 °C、0.10 mol/L NaCl 水溶液中的界面静电力空间衰减：（a）扩散层平均静电力 |<i>F</i><sub>mean</sub>(z)|（<i>ψ</i><sub>d</sub> = +5 mV）；（b）指定邻近离子屏蔽库仑力 |<i>F</i><sub>pair</sub>(r)| 与同号相斥/异号相吸方向示意。</span><span class="figure-links"><a href="figures/zh-en/05-screening.svg">SVG</a><a href="figures/zh-en/05-screening.png">PNG</a><a href="figures/zh-en/05-screening.webp">WebP</a></span></figcaption>
+  </figure>
+  <h3 id="sec-4-comparison-sub-4">4.4 同一界面位置（z = r = <i>λ</i><sub>D</sub>）的三力方向与量级终极对照</h3>
+  <p>为将磁场与两类静电力的方向和大小纳入同一空间基准直接对照，图 8 与表 5 固定受试粒子位于 z = <i>λ</i><sub>D</sub> ≈ 0.961 nm、一个 +e 邻近离子位于同高度 +y 方向间距 r = <i>λ</i><sub>D</sub> 处，取粒子初速度沿 +z、1 T 磁场位于 xz 平面（φ = 0°）。以 Na⁺ 为例：平均静电力沿 +z 为 +3.07 × 10⁻¹³ N（可精确分解为扩散层边界场贡献 +8.34 × 10⁻¹³ N 与扩散离子云屏蔽贡献 −5.27 × 10⁻¹³ N），邻离子排斥力沿 −y 为 −2.35 × 10⁻¹² N，而切向 1 T 磁力沿 +y 仅为 +5.26 × 10⁻¹⁷ N——恰与邻离子斥力反向且低 4.5 × 10⁴ 倍。若受试粒子换为 Cl⁻ 或 1 eV 自由电子，三支力矢量全部反向；若仅将邻离子换成 −e，则只有邻离子力由斥力翻转为引力。在同一对数标度下（图 8b），水合离子的磁力与界面静电力之间横亘着 4–5 个数量级的鸿沟，而 1 eV 自由电子的切向磁力（9.50 × 10⁻¹⁴ N）已达平均静电力的 31.0%。</p>
+  <figure class="study-figure" id="08-local-comparison">
+    <img class="compact" src="figures/zh-en/08-local-comparison.svg" width="3375" height="1750" alt="图 8  同一基准点（z = r = λ_D = 0.961 nm，+e 邻离子位于 +y，v 沿 +z，B 位于 xz 面）处的三力对照：（a）Na⁺ 在 yz 平面内的方向与平均场分解；（b）三类粒子在同一对数标度下的力值对照。">
+    <figcaption><span class="figure-caption-text">图 8  同一基准点（z = r = <i>λ</i><sub>D</sub> = 0.961 nm，+e 邻离子位于 +y，v 沿 +z，B 位于 xz 面）处的三力对照：（a）Na⁺ 在 yz 平面内的方向与平均场分解；（b）三类粒子在同一对数标度下的力值对照。</span><span class="figure-links"><a href="figures/zh-en/08-local-comparison.svg">SVG</a><a href="figures/zh-en/08-local-comparison.png">PNG</a><a href="figures/zh-en/08-local-comparison.webp">WebP</a></span></figcaption>
+  </figure>
+  <div class="table-block" id="table-5">
+    <p class="table-caption">表 5  同一位置（z = r = <i>λ</i><sub>D</sub> ≈ 0.961 nm，α = 90°、φ = 0°、+e 邻离子位于 +y）三力定量对照表</p>
+    <div class="table-scroll"><table><thead><tr><th scope="col">受试粒子</th><th scope="col">切向 1 T 磁力 <i>F</i><sub>B</sub> (N)</th><th scope="col">平均静电力 <i>F</i><sub>E,mean</sub> (N)</th><th scope="col">邻近 +e 离子力 <i>F</i><sub>pair</sub> (N)</th><th scope="col">|<i>F</i><sub>B</sub>| / |<i>F</i><sub>E,mean</sub>|</th><th scope="col">|<i>F</i><sub>B</sub>| / |<i>F</i><sub>pair</sub>|</th></tr></thead><tbody><tr><td>Na⁺ (+e)</td><td>+5.26 × 10⁻¹⁷ (沿 +y)</td><td>+3.07 × 10⁻¹³ (沿 +z)*</td><td>−2.35 × 10⁻¹² (沿 −y)</td><td>1.72 × 10⁻⁴</td><td>2.24 × 10⁻⁵</td></tr><tr><td>Cl⁻ (−e)</td><td>−4.24 × 10⁻¹⁷ (沿 −y)</td><td>−3.07 × 10⁻¹³ (沿 −z)*</td><td>+2.35 × 10⁻¹² (沿 +y)</td><td>1.38 × 10⁻⁴</td><td>1.80 × 10⁻⁵</td></tr><tr><td>1 eV 自由电子 (−e)</td><td>−9.50 × 10⁻¹⁴ (沿 −y)</td><td>−3.07 × 10⁻¹³ (沿 −z)*</td><td>+2.35 × 10⁻¹² (沿 +y)</td><td>0.310</td><td>4.05 × 10⁻²</td></tr></tbody></table></div>
+    <p class="table-note">* 注：平均静电力 <i>F</i><sub>E,mean</sub> 为扩散层边界电荷场（±8.34 × 10⁻¹³ N）与扩散离子云屏蔽场（∓5.27 × 10⁻¹³ N）的矢量和；更换邻离子符号仅使 <i>F</i><sub>pair</sub> 反向。</p>
+  </div>
+</section>
+<section class="page-start" aria-labelledby="sec-5-conclusions">
+  <h2 id="sec-5-conclusions">5. 主要研究结论、模型边界与数值复核</h2>
+  <h3 id="sec-5-conclusions-sub-1">5.1 核心研究结论</h3>
+  <ul class="report-bullets">
+    <li>洛伦兹力大小与取向规律：对垂直于电极运动的电子或一价离子，1 T 磁场产生的初始洛伦兹力为 |<i>F</i><sub>B</sub>| = 1.602 × 10⁻¹⁹ v sin α N，恒平行于电极表面且垂直于磁场切向分量；法向磁场为零、切向磁场最大，正负电荷受力反向。</li>
+    <li>运动方向改变机制：无碰撞极限下按磁场倾角分别给出直线、螺旋线与微米级回旋圆（3.37–97.2 μm）；但在真实水溶液密集分子碰撞下，单离子仅出现 tan δ = μ B ~ 10⁻⁸ 的极微弱侧向霍尔偏转，正负离子沿法向反向迁移却朝同一切向偏斜。</li>
+    <li>与界面静电力的量级悬殊：电极双电层平均静电力与邻近离子屏蔽库仑力（10⁻¹³–10⁻¹² N）远超水合热运动离子的 1 T 磁力（~10⁻¹⁷ N）达 4–5 个数量级；在单粒子尺度上，界面静电力占据绝对主导，唯有 eV 级高速自由电子的磁力（~10⁻¹³ N）可与温和扩散层平均静电力相匹敌。</li>
+  </ul>
+  <h3 id="sec-5-conclusions-sub-2">5.2 物理模型适用边界与实验推论</h3>
+  <p>上述定量结果基于若干明确边界：第一，扩散层采用线性化 Debye–Hückel 连续介质近似（<i>ψ</i><sub>d</sub> = +5 mV），省略了紧密 Stern 层、溶剂偶极取向饱和及高电位非线性增强，实际高过电位电极紧密层内局部电场可达 10⁸–10⁹ V/m，静电力相对磁力的优势将进一步扩大；第二，1 eV 自由电子示例刻画的是理想自由电荷瞬时受力，普通水溶液电极界面的电荷转移涉及量子隧穿与水合电子局域态，需专门量子电化学模型；第三，单粒子水平上 1 T 磁场对单个水合离子轨道偏转微乎其微，这恰说明实验中常观测到的磁场对电沉积或极限电流的显著影响，主要源自高电流密度下宏观洛伦兹体积力 J × B 驱动的磁流体（MHD）对流传质，而非单离子轨道的直接弯曲。</p>
+  <h3 id="sec-5-conclusions-sub-3">5.3 双引擎交叉数值复核口径</h3>
+  <p>本文全部数据均由 MATLAB R2021b 与 Wolfram 15.0 独立计算生成，并由 Python 标准库脚本（src/science.py）逐行复核一致（相对容差 ≤ 2 × 10⁻⁹），涵盖 4,032 组力场扫描工况（matlab_forces.csv / wolfram_forces.csv）、161 组双电层与屏蔽对力曲线点、1,806 组三维轨迹采样点、222 组同点三力对照工况（local_force_comparison.csv）及 9 组回旋尺度参数（motion_scales.csv）。</p>
+</section>
+<section aria-labelledby="references">
+  <h2 id="references">参考文献</h2>
+  <ol class="ref-list">
+    <li><a href="https://openstax.org/books/university-physics-volume-2/pages/11-3-motion-of-a-charged-particle-in-a-magnetic-field">OpenStax, University Physics Volume 2, Section 11.3: Motion of a Charged Particle in a Magnetic Field</a></li>
+    <li><a href="https://openstax.org/books/university-physics-volume-2/pages/5-3-coulombs-law">OpenStax, University Physics Volume 2, Section 5.3: Coulomb&#x27;s Law</a></li>
+    <li><a href="https://doi.org/10.1016/C2011-0-05119-0">J. N. Israelachvili, Intermolecular and Surface Forces, 3rd ed., Chapter 14: Electrostatic Forces between Surfaces in Liquids</a></li>
+    <li><a href="https://www.wiley.com/en-us/Electrochemical+Methods%3A+Fundamentals+and+Applications%2C+2nd+Edition-p-9780471043720">A. J. Bard &amp; L. R. Faulkner, Electrochemical Methods: Fundamentals and Applications, 2nd ed., Chapter 13: Double-Layer Structure</a></li>
+    <li><a href="https://www.aqion.de/site/diffusion-coefficients">aqion, Diffusion Coefficients of Ions in Water (25 °C Infinite Dilution Values)</a></li>
+  </ol>
+</section>
+    </div>
+  </article>
+  <aside class="post-toc-rail" aria-label="Sections · 报告目录">
+    <div class="rail-title toc-heading">
+      <span>Sections</span>
+      <button class="control" data-toc-toggle data-close="收起" data-open="展开" type="button" aria-expanded="true" aria-controls="desktop-toc">收起</button>
+    </div>
+    <nav id="desktop-toc" aria-label="Sections · 报告目录"><ol class="toc-list">
+  <li><a href="#sec-1-model">1. 研究问题、物理模型与核心结论速览</a></li>
+  <li><a href="#sec-2-lorentz">2. 1 T 可调方向磁场下的洛伦兹力：方向与大小规律</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-1">2.1 三维受力方向与磁场取向的各向异性</a></li>
+  <li class="toc-sub"><a href="#sec-2-lorentz-sub-2">2.2 磁力大小随夹角与粒子速度的定量标度</a></li>
+  <li><a href="#sec-3-motion">3. 洛伦兹力如何改变电子与离子的运动方向</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-1">3.1 理想无碰撞极限：直线、螺旋线与回旋圆</a></li>
+  <li class="toc-sub"><a href="#sec-3-motion-sub-2">3.2 真实水溶液强碰撞环境：极微弱横向霍尔漂移</a></li>
+  <li><a href="#sec-4-comparison">4. 与界面静电力（电极荷电与周围离子荷电）的方向及大小对比</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-1">4.1 磁力与局部静电力的竞争相图及等力临界条件</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-2">4.2 跨 14 个数量级的代表力值横评</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-3">4.3 电极荷电产生的双电层平均场与周围离子屏蔽库仑力</a></li>
+  <li class="toc-sub"><a href="#sec-4-comparison-sub-4">4.4 同一界面位置（z = r = <i>λ</i><sub>D</sub>）的三力方向与量级终极对照</a></li>
+  <li><a href="#sec-5-conclusions">5. 主要研究结论、模型边界与数值复核</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-1">5.1 核心研究结论</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-2">5.2 物理模型适用边界与实验推论</a></li>
+  <li class="toc-sub"><a href="#sec-5-conclusions-sub-3">5.3 双引擎交叉数值复核口径</a></li>
+  <li><a href="#references">参考文献</a></li>
+</ol></nav>
+  </aside>
+</main>
+<footer class="ink-container site-footer">
+  <span>Electrode Lorentz · 1 T Independent Study</span>
+  <div class="mono resource-links"><a href="report-zh-en.pdf">中文 PDF</a> <a href="index.html">Study</a> <a href="https://github.com/yuxuan6426/electrode-lorentz-1t">Source</a></div>
+</footer>
+</body>
+</html>
