@@ -1,0 +1,56 @@
+# electrode-lorentz-1t
+
+> Move a singly charged particle along the electrode normal. Rotate a 1 T field and reverse the charge to see which force component changes sign.
+
+- [Repository](https://github.com/yuxuan6426/electrode-lorentz-1t)
+- [中英文任务指南](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/)
+- [English guide](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/electrode-lorentz-1t/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/electrode-lorentz-1t/agent.json)
+- [Extended context](https://yuxuan6426.github.io/electrode-lorentz-1t/llms-full.txt)
+
+让一价粒子沿电极法线运动。转动 1 T 磁场，再切换电荷符号，观察哪个力分量变号。
+
+Python 3.9+ · python src/reuse.py list · python src/reuse.py show force
+先只读核对，保留原表和单位。区分复算结果、归档记录与实测数据。 Keep original tables and units intact. Distinguish recomputations, archived outputs and measurements.
+
+## force · 核对磁力分量的正负 / Check magnetic force signs
+
+[src/science.py](https://github.com/yuxuan6426/electrode-lorentz-1t/blob/main/src/science.py#L57)
+python src/reuse.py show force
+图 2 的正弦因子来自 v × B。取 +e、沿 +z 方向速度 100 m/s，α=90°，φ=0°。 The sine term in Fig. 2 follows from v × B. Set +e, 100 m/s along +z, α=90° and φ=0°.
+Fx=Fz=0，Fy≈+1.6022×10⁻¹⁷ N。换成 −e 后 Fy 变负。 Fx=Fz=0. Fy is about +1.6022×10⁻¹⁷ N and becomes negative for −e.
+
+## table · 对照两套受力表 / Compare the two force tables
+
+[data/matlab_forces.csv](https://github.com/yuxuan6426/electrode-lorentz-1t/blob/main/data/matlab_forces.csv#L1)
+python src/reuse.py show table
+检查两份 forces.csv 的 12 列。磁力单位 N，速度 m/s，场强 V/m。 Inspect the 12 columns in both force tables. Units are N, m/s and V/m.
+每个引擎 4,032 行受力、161 行屏蔽、1,806 行轨迹及 2 行离子记录。分母为零时按分子取 ∞ 或未定义。 Each engine has 4,032 force, 161 screening, 1,806 trajectory and 2 ion records. A zero denominator gives infinity or an undefined ratio.
+
+## debye · 复核德拜长度 / Check the Debye length
+
+[src/science.py](https://github.com/yuxuan6426/electrode-lorentz-1t/blob/main/src/science.py#L13)
+python src/reuse.py show debye
+图 7（05-screening）使用 298.15 K 和 0.10 mol/L NaCl。屏蔽表中的距离采用米，汇总转换为纳米。 Fig. 7 (05-screening) uses 298.15 K and 0.10 mol/L NaCl. Table distances in metres are reported in nanometres.
+debye_nm 约为 0.960757。 Expect debye_nm near 0.960757.
+
+## motion · 区分轨迹与溶液漂移 / Distinguish trajectories and drift
+
+[src/science.py](https://github.com/yuxuan6426/electrode-lorentz-1t/blob/main/src/science.py#L96)
+python src/reuse.py show motion
+图 3 与图 4 对应 06-free-trajectories 和 07-ion-drift。运动尺度表单列回旋半径、周期和漂移角。 Figs. 3 and 4 correspond to 06-free-trajectories and 07-ion-drift. The motion table separates gyroradius, period and drift angle.
+motion_scales.csv 有 9 行。空白表示模型未给出该值。 motion_scales.csv contains 9 records. A blank denotes a value outside the stated calculation.
+
+## zero-field · 检查零电场的合力方向 / Check tilt at zero electric field
+
+[atlas.js](https://github.com/yuxuan6426/electrode-lorentz-1t/blob/main/atlas.js#L79)
+python src/reuse.py show zero-field
+合力与法线轴的夹角在 0° 至 90° 之间。 The angle to the normal axis ranges from 0° to 90°.
+非零切向磁力给出 90°，两力均为零时角度未定义。 A nonzero transverse force gives 90°. No net force means no angle.
+
+计算器以电极法线为 z 轴，磁场极角为 α，方位角为 φ。电荷 q、速度和磁场的方向共同确定磁力方向。数据对应两套计算引擎的归档输出。 The calculator uses z as the electrode normal, α as the field’s polar angle and φ as its azimuth. Charge and velocity set the sign of the magnetic force. Two archived numerical models supply the data.
+
+这里只讨论指定参数下的模型。碰撞、扩散和局域电场会影响离子运动，不能把瞬时磁力直接当作溶液中的稳定漂移。 These predictions apply to the stated model. Collisions, diffusion and local fields affect ion motion. An instantaneous force alone cannot predict steady drift in solution.
+
+请注明报告、图号、源码版本与原始数据表。仓库未附独立许可，转载图件或分发改编材料前请确认授权。 Cite the report, figure, code version and data file. The repository supplies no standalone license. Check permission before redistributing figures or adaptations.

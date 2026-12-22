@@ -11,31 +11,81 @@
 
 ## 1. 核心结论速览
 
-| 研究子问题                   | 核心定量结论（B = 1 T，法向入射）                                            | 代表数值                               | 对应图示  |
-| :--------------------------- | :--------------------------------------------------------------------------- | :------------------------------------- | :-------: |
-| ① 洛伦兹力多大、方向如何     | 恒在电极切平面内且垂直于 B 切向分量；法向磁场为零、切向最大；±e 反向         | 1.602×10⁻¹⁹ v sin α N                  | 图 1–图 2 |
-| ② 如何改变粒子运动方向       | 无碰撞呈直线/螺旋/回旋圆；25 °C 水溶液强碰撞下仅极微弱同向横向霍尔偏转       | r_c = 3.37–97.2 μm；δ ~ 10⁻⁶ °         | 图 3–图 4 |
-| ③ 与电极及周围离子静电力对比 | z = r = λ_D ≈ 0.961 nm 处静电力主导离子；仅 1 eV 自由电子磁力可达平均场 ~31% | F_E 10⁻¹³–10⁻¹² N vs 离子 F_B ~10⁻¹⁷ N | 图 5–图 8 |
+下列数值采用 1 T 磁场和法向入射条件。
+
+- **① 洛伦兹力多大、方向如何**　图 1–图 2
+
+  恒在电极切平面内且垂直于 B 切向分量。法向磁场为零、切向最大。±e 反向。1.602×10⁻¹⁹ v sin α N
+
+- **② 如何改变粒子运动方向**　图 3–图 4
+
+  无碰撞呈直线/螺旋/回旋圆。25 °C 水溶液强碰撞下仅极微弱同向横向霍尔偏转。r_c = 3.37–97.2 μm。δ ~ 10⁻⁶ °
+
+- **③ 与电极及周围离子静电力对比**　图 5–图 8
+
+  z = r = λ_D ≈ 0.961 nm 处静电力主导离子。仅 1 eV 自由电子磁力可达平均场 ~31%。F_E 10⁻¹³–10⁻¹² N vs 离子 F_B ~10⁻¹⁷ N
 
 ---
 
 ## 2. AI-Native 入口（Agent 协作与二次复用协议）
 
+[English](README.en.md) · [交互指南](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/) · [检索与复用](docs/agent.md) · [Agent](AGENTS.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-zh-dark.svg">
+  <img src="docs/reuse/cover-zh-light.svg" width="100%" alt="电极界面 · 受力复算 · q = +e    v × B → +y">
+</picture>
+
+### 把磁力方向算清楚
+
+让一价粒子沿电极法线运动。转动 1 T 磁场，再切换电荷符号，观察哪个力分量变号。
+
+### 交给 AI 助手
+
+> 使用 https://github.com/yuxuan6426/electrode-lorentz-1t 的本地副本。首次克隆可放到固定目录 `D:/Projects/electrode-lorentz-1t` 或 `~/Projects/electrode-lorentz-1t`。先读 AGENTS.md，保留已有改动。在仓库根目录运行 `python src/reuse.py show force`。从叉乘核对 Fx、Fy 和 Fz，并说明变换电荷后哪个分量变号。附上命令、源文件和行号，标明未核实项。先只读核对，保留原表和单位。区分复算结果、归档记录与实测数据。
+
+本地检索仅需 Python 3.9+，无需联网。
+
+```sh
+python src/reuse.py list
+python src/reuse.py show force
+```
+
+Fx=Fz=0，Fy≈+1.6022×10⁻¹⁷ N。换成 −e 后 Fy 变负。 [查看源文件](https://github.com/yuxuan6426/electrode-lorentz-1t/blob/main/src/science.py#L57)
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [任务与验证](docs/agent.md)
+
 本仓库采用**单一事实源（Single Source of Truth）+ 零依赖静态验收**架构，第三方开发者或 AI Coding Agent（如 Antigravity、Claude Code、Codex、Cursor）可直接按以下契约安全读写与复现：
 
 ### 2.1 修改—重建—验收契约
 
-| 变更目标                       | 唯一事实源（Edit Here）   | 同步重建命令                                   | 验收门禁（Verification Gate）                     |
-| :----------------------------- | :------------------------ | :--------------------------------------------- | :------------------------------------------------ |
-| 修改正文、结论、表格或参考文献 | `src/report_content.py`   | `python -S src/report_html.py`                 | HTML 无报错；需要更新 PDF 时再跑 `src/report.py`  |
-| 校验或重建补充对比 CSV         | `src/science.py`          | `python -S src/science.py --write-supplements` | 退出码 0，MATLAB/Wolfram/Python 容差 ≤ 2×10⁻⁹     |
-| 调整前端交互/检索/计算器       | `atlas.js` / `pages.css`  | 直接刷新预览（保留 Agent Letters 样式变量）    | 控制台 0 报错、0 溢出、8/8 图加载、计算器实时更新 |
-| 重绘 PRL 科学图组与动图        | `src/animate_electrode.m` | MATLAB 批处理 + `src/pack_animation.py`        | 白底纯黑四边内刻度、中宋西新罗马、文字零重叠      |
+只读核验归档表可运行 `python -S src/science.py`。回归测试用 `python -S -m unittest discover -s tests`。合力偏角以法线轴为基准，范围为 0° 至 90°。电场为零且磁力非零时取 90°，两者均为零时角度未定义。
+
+- **修改正文、结论、表格或参考文献**　`src/report_content.py`
+
+  `python -S src/report_html.py`。HTML 无报错。需要更新 PDF 时再跑 `src/report.py`
+
+- **校验或重建补充对比 CSV**　`src/science.py`
+
+  `python -S src/science.py --write-supplements`。退出码 0，MATLAB/Wolfram/Python 容差 ≤ 2×10⁻⁹
+
+- **调整前端交互/检索/计算器**　`atlas.js` / `pages.css`
+
+  直接刷新预览（保留 Agent Letters 样式变量）。控制台 0 报错、0 溢出、8/8 图加载、计算器实时更新
+
+- **重绘 PRL 科学图组与动图**　`src/animate_electrode.m`
+
+  MATLAB 批处理 + `src/pack_animation.py`。白底纯黑四边内刻度、中宋西新罗马、文字零重叠
 
 ### 2.2 仓库机器可读结构
 
 ```text
 electrode-lorentz-1t/
+├── guide/                      # 角度与电荷符号演示，中英文任务与出处
+├── agent.json · llms*.txt      # 机器检索入口及任务边界
+├── docs/                       # 中英文复算手册与示意图
+├── tests/                      # 独立于数据归档的边界测试
+├── src/reuse.py                # 标准库只读检索
 ├── index.html                  # 主入口：双语独立研究报告 + 交互计算器 + 全文检索（由 report_html.py 生成）
 ├── report-zh-en.html / .pdf    # 中文独立打印版 HTML 与 A4 排版 PDF（由 report_html.py / report.py 生成）
 ├── report-en.html / .pdf       # 英文独立打印版 HTML 与 A4 排版 PDF
@@ -67,29 +117,65 @@ electrode-lorentz-1t/
 
 ### 3.1 仓库核心产物
 
-| 类别           | 在线访问 / 仓库路径                                                                                                                                                 | 核心用途                                                                              |
-| :------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------ |
-| 在线交互报告   | [GitHub Pages 主页](https://yuxuan6426.github.io/electrode-lorentz-1t/) · [index.html](index.html)                                                                  | 中英双语独立研究报告 + 2.3 节 1 T 交互计算器 + 全文检索                               |
-| 打印版 HTML    | [中文 HTML](https://yuxuan6426.github.io/electrode-lorentz-1t/report-zh-en.html) · [English HTML](https://yuxuan6426.github.io/electrode-lorentz-1t/report-en.html) | 三栏学术阅读与浏览器 A4 直接打印（嵌入矢量 SVG）                                      |
-| 排版 A4 PDF    | [report-zh-en.pdf](report-zh-en.pdf) · [report-en.pdf](report-en.pdf)                                                                                               | 宋体/Times New Roman 混排，内嵌 300 DPI 白底插图与三线表                              |
-| PRL 科学图组   | [figures/zh-en/](figures/zh-en/) · [figures/en/](figures/en/)                                                                                                       | 8 组白底出版级图（2× 无损 WebP 动图 / GIF / 300 DPI PNG / SVG）                       |
-| 双引擎与复核   | [src/model.m](src/model.m) · [src/model.wl](src/model.wl) · [src/science.py](src/science.py)                                                                        | MATLAB R2021b 与 Wolfram 15.0 独立求解 + Python 逐行交叉验收                          |
-| 报告与制图代码 | [src/report_content.py](src/report_content.py) · [src/report_html.py](src/report_html.py) · [src/report.py](src/report.py)                                          | 单一事实源驱动 HTML/PDF 生成；[src/animate_electrode.m](src/animate_electrode.m) 制图 |
+- **在线交互报告**　[GitHub Pages 主页](https://yuxuan6426.github.io/electrode-lorentz-1t/) · [index.html](index.html)
+
+  中英双语独立研究报告 + 2.3 节 1 T 交互计算器 + 全文检索
+
+- **打印版 HTML**　[中文 HTML](https://yuxuan6426.github.io/electrode-lorentz-1t/report-zh-en.html) · [English HTML](https://yuxuan6426.github.io/electrode-lorentz-1t/report-en.html)
+
+  三栏学术阅读与浏览器 A4 直接打印（嵌入矢量 SVG）
+
+- **排版 A4 PDF**　[report-zh-en.pdf](report-zh-en.pdf) · [report-en.pdf](report-en.pdf)
+
+  宋体/Times New Roman 混排，内嵌 300 DPI 白底插图与三线表
+
+- **PRL 科学图组**　[figures/zh-en/](figures/zh-en/) · [figures/en/](figures/en/)
+
+  8 组白底出版级图（2× 无损 WebP 动图 / GIF / 300 DPI PNG / SVG）
+
+- **双引擎与复核**　[src/model.m](src/model.m) · [src/model.wl](src/model.wl) · [src/science.py](src/science.py)
+
+  MATLAB R2021b 与 Wolfram 15.0 独立求解 + Python 逐行交叉验收
+
+- **报告与制图代码**　[src/report_content.py](src/report_content.py) · [src/report_html.py](src/report_html.py) · [src/report.py](src/report.py)
+
+  单一事实源驱动 HTML/PDF 生成。[src/animate_electrode.m](src/animate_electrode.m) 制图
 
 ### 3.2 报告图号与文件映射（图 1–图 8）
 
 > 前端默认播放 2× 24 位无损动态 `.webp`（减弱动态偏好自动回退 300 DPI `.png`）；打印版 HTML 引用纯矢量 `.svg`，A4 PDF 引用 300 DPI `.png`。
 
-|   报告图号    | 文件前缀               | 主题内容                                             | 所在章节 |
-| :-----------: | :--------------------- | :--------------------------------------------------- | :------: |
-| 图 1 / Fig. 1 | `01-directions`        | 法向入射三维受力几何、xy 正交与法向分量对照          |   §2.1   |
-| 图 2 / Fig. 2 | `02-angle`             | 1 T 磁力随夹角 θ 正弦规律与跨 9 数量级速度标度       |   §2.2   |
-| 图 3 / Fig. 3 | `06-free-trajectories` | 无碰撞均匀 1 T 磁场直线 / 45° 螺旋 / 90° 回旋圆轨迹  |   §3.1   |
-| 图 4 / Fig. 4 | `07-ion-drift`         | 25 °C 水溶液 Na⁺ / Cl⁻ 稳态低场横向霍尔漂移          |   §3.2   |
-| 图 5 / Fig. 5 | `03-force-ratio`       | 1 T 磁力与局部静电力竞争相图（等力线 E = v B sin α） |   §4.1   |
-| 图 6 / Fig. 6 | `04-magnitudes`        | 跨 14 个数量级代表粒子磁力与静电场力横评             |   §4.2   |
-| 图 7 / Fig. 7 | `05-screening`         | 0.10 mol/L NaCl 双电层平均场与邻离子屏蔽库仑力衰减   |   §4.3   |
-| 图 8 / Fig. 8 | `08-local-comparison`  | 同一位置 z = r = λ_D 处三力方向分解与量级终极对照    |   §4.4   |
+- **[图 1 / Fig. 1](https://yuxuan6426.github.io/electrode-lorentz-1t/#01-directions)**　§2.1　`01-directions`
+
+  法向入射三维受力几何、xy 正交与法向分量对照
+
+- **[图 2 / Fig. 2](https://yuxuan6426.github.io/electrode-lorentz-1t/#02-angle)**　§2.2　`02-angle`
+
+  1 T 磁力随夹角 θ 正弦规律与跨 9 数量级速度标度
+
+- **[图 3 / Fig. 3](https://yuxuan6426.github.io/electrode-lorentz-1t/#06-free-trajectories)**　§3.1　`06-free-trajectories`
+
+  无碰撞均匀 1 T 磁场直线 / 45° 螺旋 / 90° 回旋圆轨迹
+
+- **[图 4 / Fig. 4](https://yuxuan6426.github.io/electrode-lorentz-1t/#07-ion-drift)**　§3.2　`07-ion-drift`
+
+  25 °C 水溶液 Na⁺ / Cl⁻ 稳态低场横向霍尔漂移
+
+- **[图 5 / Fig. 5](https://yuxuan6426.github.io/electrode-lorentz-1t/#03-force-ratio)**　§4.1　`03-force-ratio`
+
+  1 T 磁力与局部静电力竞争相图（等力线 E = v B sin α）
+
+- **[图 6 / Fig. 6](https://yuxuan6426.github.io/electrode-lorentz-1t/#04-magnitudes)**　§4.2　`04-magnitudes`
+
+  跨 14 个数量级代表粒子磁力与静电场力横评
+
+- **[图 7 / Fig. 7](https://yuxuan6426.github.io/electrode-lorentz-1t/#05-screening)**　§4.3　`05-screening`
+
+  0.10 mol/L NaCl 双电层平均场与邻离子屏蔽库仑力衰减
+
+- **[图 8 / Fig. 8](https://yuxuan6426.github.io/electrode-lorentz-1t/#08-local-comparison)**　§4.4　`08-local-comparison`
+
+  同一位置 z = r = λ_D 处三力方向分解与量级终极对照
 
 ---
 
@@ -116,15 +202,33 @@ $$v_z = \frac{s \mu E_z}{1 + (\mu B)^2}, \qquad v_y = \frac{\mu^2 B E_z}{1 + (\m
 
 ## 5. 归档数据与字段说明
 
-| 数据文件                          |  行数 |     来源引擎     | 核心字段与单位                                                    |
-| :-------------------------------- | ----: | :--------------: | :---------------------------------------------------------------- |
-| `data/matlab_forces.csv`          | 4,032 |  MATLAB R2021b   | 电荷、速度方向、α、φ、v (m/s)、E_z (V/m)、F_B (N)、F_E (N)、力比  |
-| `data/wolfram_forces.csv`         | 4,032 |   Wolfram 15.0   | 与 matlab_forces.csv 同结构，用于交叉核对（≤ 2×10⁻⁹）             |
-| `data/*_screening.csv`            |   161 | MATLAB / Wolfram | z/λ_D、z (m)、E_z (V/m)、平均场力 (N)、r (m)、屏蔽对力 (N)        |
-| `data/*_trajectory.csv`           | 1,806 | MATLAB / Wolfram | 电荷、磁场极角 α、回旋相位 (rad)、无量纲位移 (v₀/ω_c)             |
-| `data/*_ions.csv`                 |     2 | MATLAB / Wolfram | Na⁺ / Cl⁻ 扩散系数 D、迁移率 μ、热速度、1 T 法向有效迁移率        |
-| `data/local_force_comparison.csv` |   222 | Python 复核生成  | z = r = λ_D 处 2 种邻离子 × 5° 倾角步进的三力有符号分量 (N)       |
-| `data/motion_scales.csv`          |     9 | Python 复核生成  | 电子 / Na⁺ / Cl⁻ 在 3 个倾角下的磁力、加速度、r_c、T_c 与漂移角 δ |
+- `data/matlab_forces.csv`　4,032 行 · MATLAB R2021b
+
+  电荷、速度方向、α、φ、v (m/s)、E_z (V/m)、F_B (N)、F_E (N)、力比
+
+- `data/wolfram_forces.csv`　4,032 行 · Wolfram 15.0
+
+  与 matlab_forces.csv 同结构，用于交叉核对（≤ 2×10⁻⁹）
+
+- `data/*_screening.csv`　161 行 · MATLAB / Wolfram
+
+  z/λ_D、z (m)、E_z (V/m)、平均场力 (N)、r (m)、屏蔽对力 (N)
+
+- `data/*_trajectory.csv`　1,806 行 · MATLAB / Wolfram
+
+  电荷、磁场极角 α、回旋相位 (rad)、无量纲位移 (v₀/ω_c)
+
+- `data/*_ions.csv`　2 行 · MATLAB / Wolfram
+
+  Na⁺ / Cl⁻ 扩散系数 D、迁移率 μ、热速度、1 T 法向有效迁移率
+
+- `data/local_force_comparison.csv`　222 行 · Python 复核生成
+
+  z = r = λ_D 处 2 种邻离子 × 5° 倾角步进的三力有符号分量 (N)
+
+- `data/motion_scales.csv`　9 行 · Python 复核生成
+
+  电子 / Na⁺ / Cl⁻ 在 3 个倾角下的磁力、加速度、r_c、T_c 与漂移角 δ
 
 > 约定：磁力非零而静电力为零时力比记为 `Inf`；两力同时为零时记为 `NaN`。
 

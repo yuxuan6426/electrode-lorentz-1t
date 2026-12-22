@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="194" viewBox="0 0 800 194" role="img" aria-labelledby="t">
+<title id="t">Electrode · 1 T · Forces at an electrode · q = +e    v × B → +y</title>
+<defs><pattern id="swiss-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#162033" stroke-width="1.5"/></pattern></defs>
+<rect width="800" height="194" fill="#0B1120"/>
+<rect x="1" y="1" width="798" height="192" fill="url(#swiss-grid)" stroke="#F8FAFC" stroke-width="1.5"/>
+<g fill="#F8FAFC" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect x="35" y="32" width="10" height="10" fill="#F97316"/>
+<text x="57" y="44" font-size="17" font-weight="600" fill="#CBD5E1">Forces at an electrode</text>
+<text x="32" y="108" font-size="45" font-weight="650">Electrode · 1 T</text>
+<text x="35" y="157" fill="#F97316" font-size="18" font-weight="600" font-family="Consolas, Cascadia Code, monospace">q = +e    v × B → +y</text>
+</g>
+<path d="M507 25V169" fill="none" stroke="#475569"/>
+<g transform="translate(536 25)" fill="none" stroke="#F8FAFC" stroke-width="2" stroke-linecap="square">
+<path d="M41 118H134L196 84H103Z" stroke="#CBD5E1" stroke-width="1.3"/><path d="M106 101V12m-5 10 5-10 5 10M106 101h97m-10-5 10 5-10 5"/><path d="M106 101L36 137m6-9-6 9 12-1" stroke="#F97316" stroke-width="3"/><path d="M106 56A45 45 0 0 1 151 101" stroke="#CBD5E1" stroke-dasharray="3 5" stroke-width="1.4"/><circle cx="106" cy="101" r="4" fill="#F8FAFC"/><g fill="#F8FAFC" stroke="none" font-size="17" font-family="Consolas, monospace"><text x="118" y="23">v</text><text x="201" y="90">B</text><text x="147" y="67">α</text><text x="5" y="139" fill="#F97316">Fy</text></g></g>
+</svg>

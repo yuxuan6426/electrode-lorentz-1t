@@ -44,7 +44,9 @@ const searchIndex = [
 const byId = id => document.getElementById(id);
 const controls = ["charge", "incidence", "speed", "electric", "polar", "azimuth"].map(byId);
 const resultIds = ["mag-result", "elec-result", "ratio-result", "tilt-result", "vector-result"];
-const clean = value => (Math.abs(value) < 1e-14 ? 0 : value);
+// Set exact cardinal components to zero without erasing small, nonzero angles.
+const sine = degrees => degrees % 180 === 0 ? 0 : Math.sin(degrees * Math.PI / 180);
+const cosine = degrees => degrees % 180 === 90 ? 0 : Math.cos(degrees * Math.PI / 180);
 const display = number => (number === 0 ? "0" : number.toExponential(4));
 
 function readForces() {
@@ -57,9 +59,9 @@ function readForces() {
     return;
   }
   const az = azimuth * Math.PI / 180;
-  const coefficient = 1.602176634e-19 * charge * incidence * speed * clean(Math.sin(polar * Math.PI / 180));
-  const fx = -coefficient * clean(Math.sin(az));
-  const fy = coefficient * clean(Math.cos(az));
+  const coefficient = 1.602176634e-19 * charge * incidence * speed * sine(polar);
+  const fx = -coefficient * sine(azimuth);
+  const fy = coefficient * cosine(azimuth);
   const mag = Math.hypot(fx, fy);
   const fieldInPlane = 39 * Math.sin(polar * Math.PI / 180);
   const fieldZ = 39 * Math.cos(polar * Math.PI / 180);
@@ -74,7 +76,7 @@ function readForces() {
   byId("mag-result").textContent = display(mag);
   byId("elec-result").textContent = display(fe);
   byId("ratio-result").textContent = fe ? display(mag / Math.abs(fe)) : mag ? "∞" : "—";
-  byId("tilt-result").textContent = fe ? (180 / Math.PI * Math.atan2(mag, Math.abs(fe))).toPrecision(5) : "—";
+  byId("tilt-result").textContent = (fe || mag) ? (180 / Math.PI * Math.atan2(mag, Math.abs(fe))).toPrecision(5) : "—";
   byId("vector-result").textContent = "(" + [fx, fy, 0].map(display).join(", ") + ")";
   const magneticArrow = byId("magnetic-arrow");
   magneticArrow.style.display = mag ? "" : "none";

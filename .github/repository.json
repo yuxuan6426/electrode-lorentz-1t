@@ -1,0 +1,16 @@
+{
+  "repository": "yuxuan6426/electrode-lorentz-1t",
+  "homepage": "https://yuxuan6426.github.io/electrode-lorentz-1t/",
+  "description": "1 T 可调磁场下电极–溶液界面荷电粒子的洛伦兹力与静电力对比研究（双语交互报告、PRL 成图与 MATLAB/Wolfram/Python 复核数据）",
+  "topics": [
+    "lorentz-force",
+    "electrostatics",
+    "electrochemistry",
+    "scientific-computing",
+    "matlab",
+    "wolfram-language",
+    "python",
+    "reproducible-research",
+    "github-pages"
+  ]
+}

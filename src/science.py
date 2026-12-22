@@ -28,7 +28,7 @@ SCALE_HEADER = ("species", "alpha_deg", "v_m_s", "FB_N", "aB_m_s2", "gyro_radius
 
 def trig(angle):
     if angle % 90 == 0:
-        return ((0, 1), (1, 0), (0, -1), (-1, 0))[(angle // 90) % 4]
+        return ((0, 1), (1, 0), (0, -1), (-1, 0))[int(angle // 90) % 4]
     return sin(radians(angle)), cos(radians(angle))
 
 
@@ -112,16 +112,25 @@ def compare(path, reference, absolute, header=None):
         for count, (row, expected) in enumerate(zip_longest(reader, reference), 1):
             if row is None or expected is None or len(row) != len(expected):
                 raise ValueError(f"{path.name}: unexpected shape at record {count}")
+            if len(absolute) != len(expected):
+                raise ValueError(f"{path.name}: tolerance count differs at record {count}")
             for col, (observed, target, tolerance) in enumerate(zip(row, expected, absolute), 1):
                 if isinstance(target, str):
                     matches = observed == target
                 else:
-                    value = float(observed)
+                    try:
+                        value = float(observed)
+                    except ValueError as exc:
+                        raise ValueError(
+                            f"{path.name}: record {count}, column {col}: invalid number"
+                        ) from exc
                     matches = (isnan(value) and isnan(target)) or isclose(
                         value, target, rel_tol=2e-9, abs_tol=tolerance
                     )
                 if not matches:
                     raise ValueError(f"{path.name}: record {count}, column {col}: {observed} != {target}")
+    if not count:
+        raise ValueError(f"{path.name}: empty table")
     return count
 
 

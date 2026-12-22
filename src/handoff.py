@@ -10,6 +10,13 @@ CHARTS = ("01-directions", "02-angle", "03-force-ratio", "04-magnitudes",
 
 def files():
     yield from (".nojekyll", ".gitignore", "README.md", "environment.yml", "index.html", "pages.css", "pages.js", "atlas.js")
+    yield from ("AGENTS.md", "agent.json", "README.en.md", "llms.txt", "llms-full.txt",
+                "docs/agent.md", "docs/agent.en.md", "src/reuse.py", "tests/test_science.py")
+    for language in ("zh", "en"):
+        for theme in ("light", "dark"):
+            yield f"docs/reuse/cover-{language}-{theme}.svg"
+    for asset in ("index.html", "styles.css", "app.js", "course.js", "entries.js"):
+        yield f"guide/{asset}"
     for language in ("en", "zh-en"):
         yield f"report-{language}.html"
         yield f"report-{language}.pdf"

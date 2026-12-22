@@ -110,8 +110,8 @@ CALCULATOR_HTML = """  <div class="interactive-box">
       <span data-lang="en" hidden>2.3 Interactive 1 T Arbitrary-Orientation Force Calculator</span>
     </h3>
     <p>
-      <span data-lang="zh-CN">可在下方实时调节粒子电荷、法向入射方向、速率、法向电场强度以及 1 T 磁场的极角 <i>α</i> 与面内方位角 <i>φ</i>，直接读取 <b><i>F</i></b><sub>B</sub>、<i>F</i><sub>E,z</sub>、比值与合力偏角，并同步观察电极平面与法向矢量投影。</span>
-      <span data-lang="en" hidden>Adjust particle charge, normal incidence, speed, normal electric field, and the 1 T field angles (<i>α</i>, <i>φ</i>) below to evaluate <b><i>F</i></b><sub>B</sub>, <i>F</i><sub>E,z</sub>, force ratio, and net-force tilt with live in-plane and normal vector projections.</span>
+      <span data-lang="zh-CN">可在下方实时调节粒子电荷、法向入射方向、速率、法向电场强度以及 1 T 磁场的极角 <i>α</i> 与面内方位角 <i>φ</i>，直接读取 <b><i>F</i></b><sub>B</sub>、<i>F</i><sub>E,z</sub>、比值与合力相对法线轴的夹角，并同步观察电极平面与法向矢量投影。夹角取 0° 至 90°，合力为零时不定义。</span>
+      <span data-lang="en" hidden>Adjust particle charge, normal incidence, speed, normal electric field, and the 1 T field angles (<i>α</i>, <i>φ</i>) below to evaluate <b><i>F</i></b><sub>B</sub>, <i>F</i><sub>E,z</sub>, force ratio, and net-force tilt with live in-plane and normal vector projections. Tilt is measured from the normal axis (0° to 90°) and is undefined at zero net force.</span>
     </p>
     <div class="instrument">
       <div>
@@ -151,7 +151,7 @@ CALCULATOR_HTML = """  <div class="interactive-box">
           <div><dt>|<i>F</i><sub>B</sub>| (N)</dt><dd id="mag-result">—</dd></div>
           <div><dt><i>F</i><sub>E,z</sub> (N)</dt><dd id="elec-result">—</dd></div>
           <div><dt>|<i>F</i><sub>B</sub>| / |<i>F</i><sub>E</sub>|</dt><dd id="ratio-result">—</dd></div>
-          <div><dt><span data-lang="zh-CN">合力偏角 (°)</span><span data-lang="en" hidden>Net-force tilt (°)</span></dt><dd id="tilt-result">—</dd></div>
+          <div><dt><span data-lang="zh-CN">合力与法线夹角 (°)</span><span data-lang="en" hidden>Tilt from normal axis (°)</span></dt><dd id="tilt-result">—</dd></div>
           <div class="wide"><dt><b><i>F</i></b><sub>B</sub> (<i>x</i>, <i>y</i>, <i>z</i>) (N)</dt><dd id="vector-result">—</dd></div>
         </dl>
       </div>
@@ -336,7 +336,7 @@ def build_report(language):
 </body>
 </html>
 """
-    (ROOT / f"report-{language}.html").write_text(document, encoding="utf-8")
+    (ROOT / f"report-{language}.html").write_text(document, encoding="utf-8", newline="\n")
 
 
 def build_index():
@@ -461,6 +461,7 @@ def build_index():
     <div class="nav-links">
       <a href="index.html" aria-current="page">Study</a>
       <a href="#calculator">Calculator</a>
+      <a href="guide/" data-local-href="guide/" data-en-href="guide/?lang=en">{bi_span("复算指南", "Reuse guide")}</a>
       <a href="#01-directions">Figures</a>
       <a href="report-zh-en.html" data-local-href="report-zh-en.html" data-en-href="report-en.html">Print Edition</a>
     </div>
@@ -577,7 +578,7 @@ def build_index():
 </body>
 </html>
 """
-    (ROOT / "index.html").write_text(document, encoding="utf-8")
+    (ROOT / "index.html").write_text(document, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
