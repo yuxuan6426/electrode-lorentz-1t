@@ -1,0 +1,15 @@
+# electrode-lorentz-1t
+
+> Move a singly charged particle along the electrode normal. Rotate a 1 T field and reverse the charge to see which force component changes sign.
+
+- [Repository](https://github.com/yuxuan6426/electrode-lorentz-1t)
+- [中英文任务指南](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/)
+- [English guide](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/electrode-lorentz-1t/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/electrode-lorentz-1t/agent.json)
+- [Extended context](https://yuxuan6426.github.io/electrode-lorentz-1t/llms-full.txt)
+
+让一价粒子沿电极法线运动。转动 1 T 磁场，再切换电荷符号，观察哪个力分量变号。
+
+Python 3.9+ · python src/reuse.py list · python src/reuse.py show force
+先只读核对，保留原表和单位。区分复算结果、归档记录与实测数据。 Keep original tables and units intact. Distinguish recomputations, archived outputs and measurements.

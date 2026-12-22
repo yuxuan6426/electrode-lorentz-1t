@@ -1,0 +1,22 @@
+{
+  "method": "Python standard-library evaluation against both archived engines",
+  "rows_by_engine": {
+    "matlab": {
+      "forces": 4032,
+      "screening": 161,
+      "trajectory": 1806,
+      "ions": 2
+    },
+    "wolfram": {
+      "forces": 4032,
+      "screening": 161,
+      "trajectory": 1806,
+      "ions": 2
+    }
+  },
+  "supplement_rows": {
+    "local_force_comparison": 222,
+    "motion_scales": 9
+  },
+  "debye_nm": 0.9607567655238041
+}

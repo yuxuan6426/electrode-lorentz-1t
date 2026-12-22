@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转动 1 T 磁场，力往哪边？</title>
+<meta name="description" content="固定沿电极法线的速度，旋转磁场、切换正负电荷。把方向图、合力读数和原始数据放在一起复核。">
+<link rel="stylesheet" href="styles.css">
+<script src="course.js" defer></script>
+<script src="entries.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#story"><span lang="zh-CN" class="zh">跳到正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="mast"><nav class="shell">
+<a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M4 28h26M9 4v26m-4-22 4-4 4 4M9 28h20l-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.7"/><path d="M9 28 27 10h-7m7 0v7M9 14q5 0 10 4" stroke="var(--accent)" stroke-width="2.2"/></svg><span>Lorentz · 1 T</span></a>
+<div class="links"><a href="#turn"><span lang="zh-CN" class="zh">转动磁场</span><span lang="en" class="en">Rotate</span></a><a href="#evidence"><span lang="zh-CN" class="zh">查原表</span><span lang="en" class="en">Data</span></a><a href="#choices"><span lang="zh-CN" class="zh">读图</span><span lang="en" class="en">Figures</span></a><a href="#find"><span lang="zh-CN" class="zh">复算</span><span lang="en" class="en">Reproduce</span></a></div>
+<div class="switches"><a href="https://github.com/yuxuan6426/electrode-lorentz-1t" aria-label="GitHub">GitHub ↗</a>
+<button id="language" data-i18n="switch" aria-label="Switch language / 切换语言">EN</button>
+<button id="theme" data-i18n="theme" aria-label="Switch theme / 切换配色">深色</button></div>
+</nav></header>
+<main id="story">
+<section class="shell split breath magnet" id="turn">
+ <div>
+  <span class="eyebrow"><span lang="zh-CN" class="zh">电极界面 · 方向实验</span><span lang="en" class="en">At the electrode · Field orientation</span></span>
+  <h1><span lang="zh-CN" class="zh">转动 1 T 磁场，</span><span lang="en" class="en">Rotate the field. </span><br><span lang="zh-CN" class="zh">力往哪边？</span><span lang="en" class="en">Which way is the force?</span></h1>
+  <p class="lede"><span lang="zh-CN" class="zh">一个正离子沿法线离开电极。把磁场从垂直电极转到平行电极，磁力从零增到最大，却一直没有法向分量。</span><span lang="en" class="en">A positive ion leaves the electrode along its normal. Rotate a 1 T field from normal to parallel. The magnetic force grows from zero to its maximum while staying in the electrode plane.</span></p>
+  <p><span lang="zh-CN" class="zh">拖动极角，看侧面的磁场和俯视图里的受力。再把 +e 换成 −e，试着预判哪根箭头会反转。</span><span lang="en" class="en">Adjust the polar angle. Compare the field in profile with the force from above. Before switching from +e to −e, predict which arrow will reverse.</span></p>
+  <div class="actions"><a class="cta primary" href="#evidence"><span lang="zh-CN" class="zh">核对受力数据</span><span lang="en" class="en">Check the data</span> ↓</a><a id="report" class="textlink"><span lang="zh-CN" class="zh">读完整报告</span><span lang="en" class="en">Full report</span> ↗</a></div>
+ </div>
+ <div class="cross instrument">
+  <div class="line"><b><span lang="zh-CN" class="zh">法向入射</span><span lang="en" class="en">Normal incidence</span></b><span class="mono">v = +100 m/s · B = 1 T</span></div>
+  <div id="planes" class="sheet"></div>
+  <div class="key"><span><i></i><span lang="zh-CN" class="zh">磁场与面内投影</span><span lang="en" class="en">Field and projection</span></span><span><i></i><span lang="zh-CN" class="zh">磁力</span><span lang="en" class="en">Magnetic force</span></span></div>
+  <div class="line force-reading"><span id="direction"></span><strong id="magnitude"></strong></div>
+  <div class="polar-control"><label for="polar"><span lang="zh-CN" class="zh">极角</span><span lang="en" class="en">Polar</span> α</label><input type="range" min="0" max="180" step="1" value="90" id="polar"><output id="alpha-val" for="polar"></output></div>
+  <div class="line"><div class="sign"><button data-charge="1">+e</button><button data-charge="-1">−e</button></div>
+    <label><span lang="zh-CN" class="zh">方位角</span><span lang="en" class="en">Azimuth</span> φ <select id="phi"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label></div>
+ </div>
+</section>
+<section class="tint" id="evidence"><div class="shell breath">
+ <div class="end-title"><div><span class="eyebrow"><span lang="zh-CN" class="zh">两套数值表 · 一个公式</span><span lang="en" class="en">Two tables · One equation</span></span><h2><span lang="zh-CN" class="zh">从箭头查到数据行</span><span lang="en" class="en">From arrow to source row</span></h2></div>
+ <p><span lang="zh-CN" class="zh">磁力取决于速度和磁场的叉乘。速度沿 +z 时，磁力与磁场的面内投影垂直。电场沿法线作用，改变合力方向。</span><span lang="en" class="en">Magnetic force follows q(v × B). For motion along +z it is perpendicular to the in-plane projection of B. An electric field along the normal changes the direction of the total force.</span></p></div>
+ <div class="split figures-read">
+  <div class="paper">
+    <div id="current-params"></div>
+    <div class="line"><label for="ez"><span lang="zh-CN" class="zh">法向电场</span><span lang="en" class="en">Normal field</span> E<sub>z</sub> (V/m)</label><select id="ez"><option value="0">0</option><option value="100000" selected>10⁵</option><option value="1000000">10⁶</option><option value="-1000000">−10⁶</option></select></div>
+    <dl><div><dt>F<sub>B,x</sub></dt><dd id="fx"></dd></div><div><dt>F<sub>B,y</sub></dt><dd id="fy"></dd></div><div><dt>F<sub>E,z</sub></dt><dd id="fe"></dd></div><div><dt>∣F<sub>B</sub>∣ / ∣F<sub>E</sub>∣</dt><dd id="ratio"></dd></div><div><dt><span lang="zh-CN" class="zh">合力偏角</span><span lang="en" class="en">Net tilt</span></dt><dd id="angle"></dd></div></dl>
+    <p id="angle-note"></p>
+    <div class="actions"><a class="cta primary" id="apply"><span lang="zh-CN" class="zh">带入计算器</span><span lang="en" class="en">Open this case</span> ↗</a><a href="#turn"><span lang="zh-CN" class="zh">再转一次</span><span lang="en" class="en">Adjust</span> ↑</a></div>
+  </div>
+  <div class="ledger">
+   <h3 id="evidence-title"></h3>
+   <p id="source-info"></p>
+   <div id="rows"></div>
+   <button id="snap"></button>
+   <div class="line files"><a download href="../data/matlab_forces.csv">MATLAB CSV ↓</a><a download href="../data/wolfram_forces.csv">Wolfram CSV ↓</a></div>
+   <p><span lang="zh-CN" class="zh">两套表都是模型计算结果。要观察连续变化，可按当前电荷、方位角和电场生成每度一行的计算表。</span><span lang="en" class="en">Both archives contain numerical predictions. For a finer sweep, calculate a row per degree with the current charge, azimuth and electric field.</span></p>
+   <div class="actions"><button id="sweep" class="cta"><span lang="zh-CN" class="zh">导出 181 个角度</span><span lang="en" class="en">Export 181 angles</span> ↓</button><button class="textlink" data-prompt="table"><span lang="zh-CN" class="zh">让 AI 核对原表</span><span lang="en" class="en">Check the tables with AI</span></button></div>
+  </div>
+ </div>
+</div></section>
+<section class="shell breath" id="choices">
+ <div class="end-title"><div><span class="eyebrow"><span lang="zh-CN" class="zh">回到溶液中</span><span lang="en" class="en">Back in solution</span></span><h2><span lang="zh-CN" class="zh">有横向力，为什么偏转仍很小？</span><span lang="en" class="en">Why does a sideways force produce so little drift?</span></h2></div>
+  <p><span lang="zh-CN" class="zh">无碰撞时，磁力能让带电粒子的速度转向。在水溶液中，频繁的碰撞改变了运动尺度。对照两张图，注意时间、距离和放大倍数。</span><span lang="en" class="en">Without collisions the magnetic force can bend a particle’s path. Frequent collisions in water change the scale of motion. Compare the time, distance and magnification in the two figures.</span></p></div>
+ <div class="split compare">
+   <figure><img id="diagram" alt=""><figcaption><a id="enlarge"><span lang="zh-CN" class="zh">查看原图</span><span lang="en" class="en">Full size</span> ↗</a><span id="fig-name"></span></figcaption></figure>
+   <div>
+    <div class="actions"><button data-figure="0"><span lang="zh-CN" class="zh">自由运动</span><span lang="en" class="en">Free motion</span></button><button data-figure="1"><span lang="zh-CN" class="zh">离子漂移</span><span lang="en" class="en">Ion drift</span></button></div>
+    <h3 id="fig-heading"></h3><p id="fig-body"></p>
+    <div class="actions"><a id="read-fig"></a><a href="../data/motion_scales.csv" download><span lang="zh-CN" class="zh">下载运动尺度表</span><span lang="en" class="en">Motion scales</span> ↓</a></div>
+    <p><span lang="zh-CN" class="zh">在自己的报告中使用时，请标明图号、原始表和版本。模型的结论取决于参数和近似条件。</span><span lang="en" class="en">When citing these results, include the figure number, table and version. Predictions depend on the selected parameters and model assumptions.</span></p>
+    <div class="actions"><a id="pdf"><span lang="zh-CN" class="zh">报告 PDF</span><span lang="en" class="en">Report PDF</span> ↗</a><button class="textlink" data-task="motion"><span lang="zh-CN" class="zh">复核运动尺度</span><span lang="en" class="en">Review the model</span> ↓</button></div>
+   </div>
+ </div>
+</section>
+
+<section id="find" class="lab shell">
+<div class="end-title">
+<div><span class="eyebrow"><span lang="zh-CN" class="zh">带走这个例子</span><span lang="en" class="en">Take it with you</span></span>
+<h2 id="heading"></h2></div><p id="introSearch"></p>
+</div>
+<div class="workspace">
+ <div class="sources">
+  <div class="line"><label for="lookup"><span lang="zh-CN" class="zh">查找任务</span><span lang="en" class="en">Find a task</span></label><output id="hits" aria-live="polite"></output></div>
+  <input id="lookup" type="search" autocomplete="off" spellcheck="false">
+  <div id="items"></div>
+ </div>
+ <div class="details">
+  <div id="selection" aria-live="polite"></div>
+  <div class="methods" id="methods"></div>
+  <p id="note"></p>
+  <div class="actions"><a id="visit"></a><button class="cta primary" id="prompt-copy"><span lang="zh-CN" class="zh">复制给 AI 助手</span><span lang="en" class="en">Copy for an assistant</span></button></div>
+  <details id="instructions"><summary><span lang="zh-CN" class="zh">查看提示词和本地命令</span><span lang="en" class="en">See the prompt and local command</span></summary>
+    <p id="prompt"></p>
+    <div class="line"><strong id="runtime"></strong><button id="copy"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+    <code id="example"></code>
+  </details>
+  <span id="confirmation" role="status"></span>
+ </div>
+</div>
+</section>
+<section class="references shell" id="use">
+  <div><h3 id="source-title"></h3><p id="source"></p><p id="limits"></p></div>
+  <div><h3><span lang="zh-CN" class="zh">继续使用</span><span lang="en" class="en">Explore further</span></h3><a id="docs"></a><a id="maintain"></a>
+  <details><summary><span lang="zh-CN" class="zh">机器可读文件</span><span lang="en" class="en">Machine-readable files</span></summary><div id="assets"></div></details></div>
+</section>
+</main>
+<footer class="shell"><span id="rights"></span><a href="#top"><span lang="zh-CN" class="zh">回到顶部</span><span lang="en" class="en">Back to top</span> ↑</a></footer>
+<div id="notice" role="status" hidden></div>
+<noscript><p>互动示例需要 JavaScript。<a href="https://github.com/yuxuan6426/electrode-lorentz-1t">README</a></p></noscript>
+</body></html>
