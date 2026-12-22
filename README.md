@@ -40,6 +40,10 @@
 
 让一价粒子沿电极法线运动。转动 1 T 磁场，再切换电荷符号，观察哪个力分量变号。
 
+**[转动 1 T 磁场](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/#turn)**　固定速度为沿 +z 的 100 m/s，令方位角为 0°。从法向转到切向时，正电荷的磁力沿 +y 增大。切换到 −e 后方向反转。点「带入计算器」核对向量、磁电力比和法线偏角。
+
+[原表对照](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/#evidence)列出 MATLAB 和 Wolfram 两套归档值及 CSV 行号。其他极角只给出公式预测。产品页位于独立的 [gh-pages 分支](https://github.com/yuxuan6426/electrode-lorentz-1t/tree/gh-pages)，离线报告及计算器可以单独使用。图件和数据的使用范围请先与作者确认。
+
 ### 交给 AI 助手
 
 > 使用 https://github.com/yuxuan6426/electrode-lorentz-1t 的本地副本。首次克隆可放到固定目录 `D:/Projects/electrode-lorentz-1t` 或 `~/Projects/electrode-lorentz-1t`。先读 AGENTS.md，保留已有改动。在仓库根目录运行 `python src/reuse.py show force`。从叉乘核对 Fx、Fy 和 Fz，并说明变换电荷后哪个分量变号。附上命令、源文件和行号，标明未核实项。先只读核对，保留原表和单位。区分复算结果、归档记录与实测数据。
@@ -81,7 +85,6 @@ Fx=Fz=0，Fy≈+1.6022×10⁻¹⁷ N。换成 −e 后 Fy 变负。 [查看源�
 
 ```text
 electrode-lorentz-1t/
-├── guide/                      # 角度与电荷符号演示，中英文任务与出处
 ├── agent.json · llms*.txt      # 机器检索入口及任务边界
 ├── docs/                       # 中英文复算手册与示意图
 ├── tests/                      # 独立于数据归档的边界测试

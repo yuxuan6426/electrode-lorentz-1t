@@ -11,10 +11,7 @@ from report_content import META, SECTIONS, SOURCES
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/yuxuan6426/electrode-lorentz-1t"
 
-HEAD_ASSETS = """<link rel="preconnect" href="https://fonts.loli.net">
-<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Playfair+Display:ital,wght@0,600..700;1,600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&amp;family=Noto+Serif+SC:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="pages.css">
+HEAD_ASSETS = """<link rel="stylesheet" href="pages.css">
 <script>try { document.documentElement.classList.toggle("dark", localStorage.getItem("electrode-theme") === "dark"); } catch {}</script>
 <script defer src="pages.js"></script>"""
 
@@ -461,7 +458,7 @@ def build_index():
     <div class="nav-links">
       <a href="index.html" aria-current="page">Study</a>
       <a href="#calculator">Calculator</a>
-      <a href="guide/" data-local-href="guide/" data-en-href="guide/?lang=en">{bi_span("复算指南", "Reuse guide")}</a>
+      <a href="https://yuxuan6426.github.io/electrode-lorentz-1t/guide/" data-local-href="https://yuxuan6426.github.io/electrode-lorentz-1t/guide/" data-en-href="https://yuxuan6426.github.io/electrode-lorentz-1t/guide/?lang=en">{bi_span("复算指南", "Reuse guide")}</a>
       <a href="#01-directions">Figures</a>
       <a href="report-zh-en.html" data-local-href="report-zh-en.html" data-en-href="report-en.html">Print Edition</a>
     </div>
@@ -549,7 +546,7 @@ def build_index():
         </li>
         <li>
           <span>{bi_span("复现说明", "Reproducibility")}</span>
-          <span class="mono"><a href="README.md" data-text="notes" data-search>README.md</a></span>
+          <span class="mono"><a href="{REPO}/blob/main/README.md" data-text="notes" data-search>README.md</a></span>
         </li>
       </ul>
     </section>

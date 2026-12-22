@@ -15,8 +15,6 @@ def files():
     for language in ("zh", "en"):
         for theme in ("light", "dark"):
             yield f"docs/reuse/cover-{language}-{theme}.svg"
-    for asset in ("index.html", "styles.css", "app.js", "course.js", "entries.js"):
-        yield f"guide/{asset}"
     for language in ("en", "zh-en"):
         yield f"report-{language}.html"
         yield f"report-{language}.pdf"

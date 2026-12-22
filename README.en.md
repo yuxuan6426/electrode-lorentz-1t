@@ -9,6 +9,10 @@
 
 Move a singly charged particle along the electrode normal. Rotate a 1 T field and reverse the charge to see which force component changes sign.
 
+**[Rotate the 1 T field](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/?lang=en#turn)** with a particle moving at 100 m/s along +z and azimuth 0°. Turning the field from normal to tangential increases the force on +e along +y. Switch to −e to reverse it. Send the case to the calculator to check the vector, force ratio and tilt.
+
+[Compare the source rows](https://yuxuan6426.github.io/electrode-lorentz-1t/guide/?lang=en#evidence) in the MATLAB and Wolfram CSV files. Only seven polar angles are tabulated. The [gh-pages branch](https://github.com/yuxuan6426/electrode-lorentz-1t/tree/gh-pages) hosts the experiment. The original report and calculator also work offline. Confirm rights before redistributing the figures and data.
+
 ## Ask an agent
 
 > Use a checkout of https://github.com/yuxuan6426/electrode-lorentz-1t. For a new clone use a permanent `D:/Projects/electrode-lorentz-1t` or `~/Projects/electrode-lorentz-1t`. Read AGENTS.md, preserve local changes and run `python src/reuse.py show force` at the root. Derive Fx, Fy and Fz. Which component flips when the charge changes? Cite the command and source lines. Identify anything unverified. Keep original tables and units intact. Distinguish recomputations, archived outputs and measurements.

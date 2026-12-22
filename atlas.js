@@ -112,6 +112,13 @@ function selectLanguage(language) {
     link.href = en ? link.dataset.enHref : link.dataset.localHref;
   });
 
+  const notes = document.querySelector('a[data-text="notes"]');
+  if (notes) {
+    const file = en ? "README.en.md" : "README.md";
+    notes.href = location.protocol === "file:" ? file :
+      "https://github.com/yuxuan6426/electrode-lorentz-1t/blob/main/" + file;
+    notes.textContent = file;
+  }
   const tocBtn = document.querySelector("[data-toc-toggle]");
   if (tocBtn) {
     tocBtn.dataset.close = en ? "Collapse" : "收起";
@@ -182,7 +189,15 @@ function updateSearch() {
       : "找到 " + matches.length + " 项";
 }
 
-controls.forEach(control => control.addEventListener("input", readForces));
+function handleForceEdit() {
+  const url = new URL(location.href);
+  if (url.searchParams.get("preset") === "normal" && location.protocol !== "file:") {
+    for (const key of ["preset", "q", "alpha", "phi", "ez"]) url.searchParams.delete(key);
+    history.replaceState(null, "", url);
+  }
+  readForces();
+}
+controls.forEach(control => control.addEventListener("input", handleForceEdit));
 document.querySelectorAll("[data-language]").forEach(button =>
   button.addEventListener("click", () => {
     selectLanguage(button.dataset.language);
@@ -197,5 +212,21 @@ byId("atlas-search").addEventListener("submit", event => {
   updateSearch();
 });
 byId("search-query").addEventListener("input", updateSearch);
-selectLanguage(new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh-CN");
+// A guide link carries one complete normal-incidence case. Ignore partial or
+// ambiguous input so a mismatched pair of fields never looks like a result.
+function readGuideCase(query) {
+  if (query.getAll("preset").length !== 1 || query.get("preset") !== "normal") return;
+  const keys = ["q", "alpha", "phi", "ez"];
+  if (keys.some(key => query.getAll(key).length !== 1)) return;
+  const [q, alpha, phi, ez] = keys.map(key => query.get(key));
+  if (!["1", "-1"].includes(q) || !/^(0|[1-9][0-9]{0,2})$/.test(alpha) || Number(alpha) > 180 ||
+      !["0", "90", "180", "270"].includes(phi) ||
+      !["0", "100000", "1000000", "-1000000"].includes(ez)) return;
+  const values = [q, "1", "100", ez, alpha, phi];
+  controls.forEach((control, i) => { control.value = values[i]; });
+}
+
+const initialQuery = new URLSearchParams(location.search);
+readGuideCase(initialQuery);
+selectLanguage(initialQuery.get("lang") === "en" ? "en" : "zh-CN");
 readForces();
